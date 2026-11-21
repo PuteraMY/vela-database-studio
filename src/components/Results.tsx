@@ -302,6 +302,7 @@ export function Results({
             </span>
           </div>
           <div
+            key={`statement-grid-${resultIndex < 0 ? results.length - 1 : resultIndex}`}
             className="table-scroll"
             role="region"
             aria-label="Jadual hasil boleh ditatal"
