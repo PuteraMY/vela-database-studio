@@ -1,6 +1,6 @@
 import { resultCsv } from "../lib/export";
 import { navigateTabs } from "./keyboard";
-import { useMemo, useRef, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect, useLayoutEffect } from "react";
 import { useStudio } from "../state/studio";
 import { compare } from "../engine/expression";
 import type { QueryResult } from "../engine/types";
@@ -73,6 +73,12 @@ export function Results({
     setResultIndex(-1);
     if (scroller.current) scroller.current.scrollTop = 0;
   }, [results]);
+  // The scroller can unmount for a non-tabular statement and remount on selection.
+  // Reset after React commits the selected result, before the browser paints.
+  useLayoutEffect(() => {
+    setScrollTop(0);
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [resultIndex, result]);
   const rows = useMemo(() => {
     if (!result) return [];
     if (!sort) return result.rows;
