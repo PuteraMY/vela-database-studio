@@ -69,6 +69,10 @@ function Plan({ trace }: { trace: Trace[] }) {
   });
   const maxMs = Math.max(...trace.map((t) => t.ms), 0.001),
     active = selected ?? (step >= 0 ? trace[step] : trace.at(-1));
+  const selectOperator = (operator: Trace) => {
+    setPlaying(false);
+    setSelected(operator);
+  };
   return (
     <>
       <div className="inspector-heading">
@@ -134,18 +138,18 @@ function Plan({ trace }: { trace: Trace[] }) {
           {trace.map((t, i) => {
             const p = positions[i],
               narrow = p.w < 150,
-              highlight = step === i || selected?.id === t.id;
+              highlight = selected ? selected.id === t.id : step === i;
             return (
               <g
                 key={t.id}
                 className="plan-node"
                 role="button"
                 tabIndex={0}
-                onClick={() => setSelected(t)}
+                onClick={() => selectOperator(t)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setSelected(t);
+                    selectOperator(t);
                   }
                 }}
               >
@@ -206,6 +210,7 @@ function Plan({ trace }: { trace: Trace[] }) {
         <button
           aria-label={playing ? "Jeda pelan" : "Main semula pelan"}
           onClick={() => {
+            setSelected(null);
             if (step >= trace.length - 1) setStep(-1);
             setPlaying(!playing);
           }}
@@ -217,6 +222,7 @@ function Plan({ trace }: { trace: Trace[] }) {
           aria-label="Langkah pelan"
           onClick={() => {
             setPlaying(false);
+            setSelected(null);
             setStep((s) => (s + 1) % trace.length);
           }}
         >
