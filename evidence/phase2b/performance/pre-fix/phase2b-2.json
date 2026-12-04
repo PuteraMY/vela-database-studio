@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04T09:47:12.657Z",
+  "browser": "158.0.8127.18",
+  "url": "http://127.0.0.1:4173",
+  "scope": "One desktop and one mobile lab run; no CPU/network throttling. Event Timing maximum is a lab interaction proxy, not field INP. Frame sample combines 100k-result Worker roundtrip/render and 60 scripted scroll frames. CLS uses maximum session windows; initial CLS is captured before input, workload CLS includes artificial large scroll jumps and is not a field CWV score. LCP may be finalized by first interaction.",
+  "samples": [
+    {
+      "width": 1440,
+      "readyMs": 340.61264700000004,
+      "queryRoundtripMs": 412.41256,
+      "lcpMs": 332,
+      "initialCls": 0.005099622734289601,
+      "scriptedWorkloadCls": 0.005099622734289601,
+      "maxObservedInteractionMs": 48,
+      "longTasks": [],
+      "frameSamples": 84,
+      "medianFrameMs": 16.699999999999932,
+      "p95FrameMs": 16.700000000000273,
+      "maxFrameMs": 16.799999999999955,
+      "domRows": 16,
+      "resourceBytes": 325775,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "readyMs": 258.26992100000007,
+      "queryRoundtripMs": 413.1288679999998,
+      "lcpMs": 180,
+      "initialCls": 0.005625138560908163,
+      "scriptedWorkloadCls": 0.005625138560908163,
+      "maxObservedInteractionMs": 56,
+      "longTasks": [],
+      "frameSamples": 84,
+      "medianFrameMs": 16.699999999999932,
+      "p95FrameMs": 16.700000000000273,
+      "maxFrameMs": 16.799999999999955,
+      "domRows": 19,
+      "resourceBytes": 311667,
+      "errors": []
+    }
+  ]
+}
