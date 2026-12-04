@@ -43,6 +43,8 @@ interface Studio {
   sql: string;
   schema: SchemaTable[];
   results: QueryResult[];
+  resultIndex: number;
+  selectResult: (index: number) => void;
   busy: boolean;
   error?: Response["error"];
   history: string[];
@@ -62,6 +64,8 @@ export const useStudio = create<Studio>((set, get) => ({
   sql: examples.sekolah,
   schema: [],
   results: [],
+  resultIndex: -1,
+  selectResult: (resultIndex) => set({ resultIndex }),
   busy: false,
   history: [],
   compare: false,
@@ -77,6 +81,7 @@ export const useStudio = create<Studio>((set, get) => ({
       set((s) => ({
         schema: r.schema,
         results: r.results ?? [],
+        resultIndex: (r.results?.length ?? 0) - 1,
         error: r.error,
         comparison: r.comparison,
         history: r.error
@@ -104,7 +109,13 @@ export const useStudio = create<Studio>((set, get) => ({
   },
   load: async (dataset) => {
     if (get().busy) return;
-    set({ busy: true, error: undefined, results: [], comparison: undefined });
+    set({
+      busy: true,
+      error: undefined,
+      results: [],
+      resultIndex: -1,
+      comparison: undefined,
+    });
     try {
       const r = await send({ type: "load", dataset });
       set({

@@ -10,6 +10,7 @@ const tabs: { id: InspectorTab; name: string; icon: IconName }[] = [
   { id: "transaksi", name: "Transaksi", icon: "database" },
   { id: "metrik", name: "Metrik", icon: "chart" },
 ];
+const emptyTrace: Trace[] = [];
 function Plan({ trace }: { trace: Trace[] }) {
   const [step, setStep] = useState(-1),
     [playing, setPlaying] = useState(false),
@@ -21,19 +22,18 @@ function Plan({ trace }: { trace: Trace[] }) {
   }, [trace]);
   useEffect(() => {
     if (!playing) return;
-    const timer = setInterval(
-      () =>
-        setStep((s) => {
-          if (s >= trace.length - 1) {
-            setPlaying(false);
-            return s;
-          }
-          return s + 1;
-        }),
-      650,
-    );
-    return () => clearInterval(timer);
-  }, [playing, trace.length]);
+    const next = step + 1;
+    const timer = setTimeout(() => {
+      setStep(next);
+      if (next >= trace.length - 1) setPlaying(false);
+    }, 650);
+    return () => clearTimeout(timer);
+  }, [playing, step, trace]);
+  function selectNode(node: Trace) {
+    setPlaying(false);
+    setStep(-1);
+    setSelected(node);
+  }
   if (!trace.length)
     return (
       <div className="panel-empty">
@@ -141,11 +141,11 @@ function Plan({ trace }: { trace: Trace[] }) {
                 className="plan-node"
                 role="button"
                 tabIndex={0}
-                onClick={() => setSelected(t)}
+                onClick={() => selectNode(t)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setSelected(t);
+                    selectNode(t);
                   }
                 }}
               >
@@ -206,6 +206,7 @@ function Plan({ trace }: { trace: Trace[] }) {
         <button
           aria-label={playing ? "Jeda pelan" : "Main semula pelan"}
           onClick={() => {
+            setSelected(null);
             if (step >= trace.length - 1) setStep(-1);
             setPlaying(!playing);
           }}
@@ -217,6 +218,7 @@ function Plan({ trace }: { trace: Trace[] }) {
           aria-label="Langkah pelan"
           onClick={() => {
             setPlaying(false);
+            setSelected(null);
             setStep((s) => (s + 1) % trace.length);
           }}
         >
@@ -411,7 +413,7 @@ export function Inspector({
   tab: InspectorTab;
   setTab: (tab: InspectorTab) => void;
 }) {
-  const result = useStudio((s) => s.results.at(-1));
+  const result = useStudio((s) => s.results[s.resultIndex]);
   return (
     <>
       <div
@@ -435,7 +437,7 @@ export function Inspector({
       </div>
       <div className="inspector-content">
         {tab === "pelan" ? (
-          <Plan trace={result?.trace ?? []} />
+          <Plan trace={result?.trace ?? emptyTrace} />
         ) : tab === "metrik" ? (
           <Metrics />
         ) : (

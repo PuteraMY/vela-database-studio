@@ -1,5 +1,22 @@
 # Decisions
 
+## Phase 1 security gate (2026-12-04)
+
+The owner authorized a dependency change for the two cross-spawn advisories. ESLint 9.39.5 already accepts `^7.0.6`, so updating its locked development dependency to 7.1.2 requires only a new version, tarball URL and integrity hash. Browser layout experiments run against local builds.
+
+## Phase 1 frontend stabilization (2026-12-03)
+
+Issue #14 spans several phases. This branch implements the owner-approved interaction fixes on the merged #13 checkpoint, `31d113e`. It keeps the Bahasa Melayu interface and the existing SQL engine and worker.
+
+| Draft | Integration decision |
+| --- | --- |
+| #8 | Adopt the tablet drawer focus return, editor heading, gutter contrast, scroll focus ring and accessible sort state. |
+| #10 | Retain native table disclosures across filtering, the independent statement picker for DDL, and editor focus on preview. Centralize statement selection in the frontend store so the Inspector uses the same result. |
+| #11 | The only source change was a smoke-test comment. It adds no behavior or test coverage. |
+| #12 | Consolidate the keyboard-scrollable grid with the #10 region and retain the horizontal Tab/arrow regression. |
+
+The result viewport owns its scroll measurements and overscan. Display sorting operates on a copy, including for clipboard and export. A new SQL batch selects its last completed result. Manual selection changes both the grid and the recorded trace. Native disclosure nodes retain their state while filtered out, and the drawer releases focus when the user tabs back to the workspace.
+
 ## P1C-2C predeclared profiling protocol
 
 - The new mission authorizes P1C-2C and supersedes the completed P1C-2B stop rule. Verified clean local/remote `ff22873c11d7ed1595125081f60df958cb394b7e`, open PR #7 targeting P1C-2A and both successful CI checks. Work alone, detached from that exact base; create the feature branch/stacked PR only after verification. Preserve all existing refs and PRs.

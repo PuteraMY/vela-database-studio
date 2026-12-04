@@ -1,0 +1,130 @@
+
+> vela-studio@0.1.0 benchmark
+> tsx tools/benchmark.ts && tsx tools/benchmark-indexed-select.ts
+
+Primary-key point predicate: median 116.295 ms; p95 125.047 ms; scanned 100000; target <5 ms (not met)
+Aggregate scan: median 149.337 ms; p95 189.137 ms; scanned 100000; target <1000 ms (met)
+100k result materialization: median 256.195 ms; p95 258.447 ms; scanned 100000; target none
+100k × 100 two-table join: median 2576.764 ms; p95 2609.359 ms; scanned 100100; target <1000 ms (not met)
+Saved artifacts/benchmark.json. Restore median 145.418 ms; process RSS 445.9 MiB.
+Preparing paired SQL benchmark: 1000 rows, three explicit indexes per database.
+1000 existing unique key: SQL auto median 0.202936 ms; scan 1.834799 ms; 1 result rows.
+1000 missing unique key: SQL auto median 0.128844 ms; scan 1.591813 ms; 0 result rows.
+1000 four non-unique matches: SQL auto median 0.153492 ms; scan 1.497229 ms; 4 result rows.
+1000 ten-percent matches: SQL auto median 0.590952 ms; scan 1.576499 ms; 100 result rows.
+1000 ten-percent key with LIMIT 1: SQL auto median 0.102314 ms; scan 0.042564 ms; 1 result rows.
+Preparing paired SQL benchmark: 10000 rows, three explicit indexes per database.
+10000 existing unique key: SQL auto median 0.178509 ms; scan 13.275630 ms; 1 result rows.
+10000 missing unique key: SQL auto median 0.173812 ms; scan 13.248861 ms; 0 result rows.
+10000 four non-unique matches: SQL auto median 0.213362 ms; scan 12.985011 ms; 4 result rows.
+10000 ten-percent matches: SQL auto median 5.028056 ms; scan 14.969364 ms; 1000 result rows.
+10000 ten-percent key with LIMIT 1: SQL auto median 0.047982 ms; scan 0.037026 ms; 1 result rows.
+Preparing paired SQL benchmark: 100000 rows, three explicit indexes per database.
+100000 existing unique key: SQL auto median 0.287354 ms; scan 130.680709 ms; 1 result rows.
+100000 missing unique key: SQL auto median 0.296898 ms; scan 134.822236 ms; 0 result rows.
+100000 four non-unique matches: SQL auto median 0.336127 ms; scan 134.038105 ms; 4 result rows.
+100000 ten-percent matches: SQL auto median 48.669649 ms; scan 156.218359 ms; 10000 result rows.
+100000 ten-percent key with LIMIT 1: SQL auto median 0.059510 ms; scan 0.039360 ms; 1 result rows.
+{"size":10000,"medianMs":{"resolve one row ID":0.00006397149999997964,"exact lookup and resolve four rows":0.04517535799999996,"bounded cursor, 40 resolved rows":0.10843198999999913,"reference full-array filter, four matching rows":0.06440417000000025}}
+{"size":100000,"medianMs":{"resolve one row ID":0.00006114749999960623,"exact lookup and resolve four rows":0.046599965999997946,"bounded cursor, 40 resolved rows":0.11805170999999973,"reference full-array filter, four matching rows":0.7432716699999946}}
+
+> vela-studio@0.1.0 benchmark:streaming
+> tsx tools/benchmark-streaming-index.ts
+
+Preparing 1000 rows: predecessor indexed, streaming indexed, reference scan.
+1000 duplicate LIMIT 1: before 0.473133 / streaming 0.255005 / scan 0.165649 ms
+1000 duplicate LIMIT 1 OFFSET 25: before 0.362297 / streaming 0.252752 / scan 0.401666 ms
+1000 duplicate LIMIT 10 OFFSET 100: before 0.517120 / streaming 0.552774 / scan 1.086629 ms
+1000 missing LIMIT 1: before 0.120963 / streaming 0.134664 / scan 1.248994 ms
+1000 ordered LIMIT 1: before 0.546955 / streaming 0.540506 / scan 1.009123 ms
+1000 DISTINCT LIMIT 3 OFFSET 1: before 0.301285 / streaming 0.128914 / scan 0.073211 ms
+1000 aggregate LIMIT 1: before 0.503029 / streaming 0.446764 / scan 0.986568 ms
+Preparing 10000 rows: predecessor indexed, streaming indexed, reference scan.
+10000 duplicate LIMIT 1: before 1.502176 / streaming 0.079140 / scan 0.064287 ms
+10000 duplicate LIMIT 1 OFFSET 25: before 1.313532 / streaming 0.225300 / scan 0.427485 ms
+10000 duplicate LIMIT 10 OFFSET 100: before 2.075852 / streaming 0.580676 / scan 1.244127 ms
+10000 missing LIMIT 1: before 0.195274 / streaming 0.182796 / scan 9.209303 ms
+10000 ordered LIMIT 1: before 3.698270 / streaming 3.932452 / scan 10.253399 ms
+10000 DISTINCT LIMIT 3 OFFSET 1: before 1.257197 / streaming 0.132439 / scan 0.085339 ms
+10000 aggregate LIMIT 1: before 3.250614 / streaming 3.472288 / scan 9.302414 ms
+Preparing 100000 rows: predecessor indexed, streaming indexed, reference scan.
+100000 duplicate LIMIT 1: before 17.051766 / streaming 0.132520 / scan 0.099520 ms
+100000 duplicate LIMIT 1 OFFSET 25: before 16.005326 / streaming 0.464090 / scan 0.316908 ms
+100000 duplicate LIMIT 10 OFFSET 100: before 15.316418 / streaming 0.661137 / scan 1.065718 ms
+100000 missing LIMIT 1: before 0.293363 / streaming 0.208515 / scan 81.964519 ms
+100000 ordered LIMIT 1: before 37.152101 / streaming 37.283159 / scan 94.060967 ms
+100000 DISTINCT LIMIT 3 OFFSET 1: before 14.400526 / streaming 0.234163 / scan 0.081644 ms
+100000 aggregate LIMIT 1: before 30.292702 / streaming 30.387094 / scan 88.599667 ms
+
+> vela-studio@0.1.0 benchmark:planner
+> tsx tools/benchmark-streaming-index.ts --planner
+
+Preparing 100000 rows: predecessor indexed, streaming indexed, reference scan.
+100000 duplicate LIMIT 1: before 0.379703 / streaming 0.107773 / scan 0.107983 ms
+100000 duplicate LIMIT 1 OFFSET 25: before 0.324449 / streaming 0.317128 / scan 0.458742 ms
+100000 duplicate LIMIT 10 OFFSET 100: before 0.718765 / streaming 0.692795 / scan 1.302385 ms
+100000 missing LIMIT 1: before 0.367544 / streaming 0.306192 / scan 83.173951 ms
+100000 ordered LIMIT 1: before 41.620942 / streaming 40.266515 / scan 98.829841 ms
+100000 DISTINCT LIMIT 3 OFFSET 1: before 0.180332 / streaming 0.148914 / scan 0.100302 ms
+100000 aggregate LIMIT 1: before 36.566353 / streaming 36.773055 / scan 98.671674 ms
+100000 unique equality: before 0.382297 / streaming 0.345161 / scan 84.034442 ms
+100000 duplicate without LIMIT: before 41.379668 / streaming 40.329303 / scan 102.302637 ms
+100000 late prefix LIMIT 1: before 0.156255 / streaming 0.139801 / scan 0.069294 ms
+
+> vela-studio@0.1.0 benchmark:calibration
+> tsx tools/benchmark-planner-calibration.ts
+
+Trial 1/3: p1c1
+Trial 1/3: p1c2a
+Trial 1/3: candidate
+Trial 1/3: scan
+Trial 2/3: p1c2a
+Trial 2/3: candidate
+Trial 2/3: scan
+Trial 2/3: p1c1
+Trial 3/3: candidate
+Trial 3/3: scan
+Trial 3/3: p1c1
+Trial 3/3: p1c2a
+unique equality: p1c1 0.126/0.305 ms; p1c2a 0.153/0.352 ms; candidate 0.130/0.263 ms; scan 83.893/99.980 ms
+duplicate LIMIT 1: p1c1 0.112/0.201 ms; p1c2a 0.072/0.172 ms; candidate 0.061/0.144 ms; scan 0.052/0.123 ms
+duplicate without LIMIT: p1c1 39.199/44.919 ms; p1c2a 41.949/46.011 ms; candidate 40.143/44.201 ms; scan 96.179/109.289 ms
+missing LIMIT 1: p1c1 0.107/0.640 ms; p1c2a 0.122/0.221 ms; candidate 0.130/0.225 ms; scan 84.662/88.616 ms
+duplicate LIMIT 1 OFFSET 25: p1c1 0.200/0.303 ms; p1c2a 0.225/0.427 ms; candidate 0.214/0.330 ms; scan 0.286/0.396 ms
+duplicate LIMIT 10 OFFSET 100: p1c1 0.464/0.628 ms; p1c2a 0.528/1.530 ms; candidate 0.517/0.933 ms; scan 1.033/1.418 ms
+ordered LIMIT 1: p1c1 39.194/44.255 ms; p1c2a 42.021/53.407 ms; candidate 42.024/48.447 ms; scan 95.115/109.339 ms
+DISTINCT LIMIT 3 OFFSET 1: p1c1 0.136/0.198 ms; p1c2a 0.144/0.239 ms; candidate 0.141/0.252 ms; scan 0.074/0.127 ms
+aggregate LIMIT 1: p1c1 34.245/44.117 ms; p1c2a 36.055/48.889 ms; candidate 38.019/47.558 ms; scan 93.009/168.128 ms
+late prefix LIMIT 1: p1c1 0.122/0.211 ms; p1c2a 0.134/0.261 ms; candidate 0.135/0.251 ms; scan 0.047/0.091 ms
+
+> vela-studio@0.1.0 profile:planner
+> tsx tools/profile-planner.ts
+
+timing trial 1: p1c1
+timing trial 1: p1c2a
+timing trial 1: p1c2b
+timing trial 2: p1c2b
+timing trial 2: p1c2a
+timing trial 2: p1c1
+timing trial 3: p1c2a
+timing trial 3: p1c1
+timing trial 3: p1c2b
+timing trial 4: p1c2b
+timing trial 4: p1c1
+timing trial 4: p1c2a
+timing trial 5: p1c1
+timing trial 5: p1c2b
+timing trial 5: p1c2a
+timing trial 6: p1c2a
+timing trial 6: p1c2b
+timing trial 6: p1c1
+profiles trial 1: p1c1
+profiles trial 1: p1c2a
+profiles trial 1: p1c2b
+profiles trial 2: p1c2b
+profiles trial 2: p1c2a
+profiles trial 2: p1c1
+duplicate {"medians":{"p1c1":50.55816599999889,"p1c2a":54.70349050000186,"p1c2b":50.80412400000023},"ratios":{"p1c2aOverP1c1":{"ratio":1.0804475234589235,"low95":0.9704084506237093,"high95":1.2292522697131798,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026},"p1c2bOverP1c2a":{"ratio":0.94253604206977,"low95":0.8472911061037023,"high95":1.051549132948806,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026}}}
+limit1 {"medians":{"p1c1":0.10933336000001873,"p1c2a":0.03923861999996006,"p1c2b":0.04012011999991955},"ratios":{"p1c2aOverP1c1":{"ratio":0.3633434271793413,"low95":0.32707916261503506,"high95":0.40329090936057843,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026},"p1c2bOverP1c2a":{"ratio":0.999816563977266,"low95":0.9072909987434769,"high95":1.1001628439260407,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026}}}
+unique {"medians":{"p1c1":0.10040530000005674,"p1c2a":0.11146016000006057,"p1c2b":0.10324738000002981},"ratios":{"p1c2aOverP1c1":{"ratio":1.1225732851974588,"low95":1.0134934475069155,"high95":1.2537595246606412,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026},"p1c2bOverP1c2a":{"ratio":0.9387929310438712,"low95":0.8442498666235706,"high95":1.0486427646275864,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026}}}
+missing {"medians":{"p1c1":0.09494661999997334,"p1c2a":0.099667560000089,"p1c2b":0.09673900000001595},"ratios":{"p1c2aOverP1c1":{"ratio":1.066584200374976,"low95":0.9729654137691882,"high95":1.1783266658622475,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026},"p1c2bOverP1c2a":{"ratio":0.9690801806249053,"low95":0.8637945814502455,"high95":1.067914140499512,"pairedTrials":6,"bootstrapReplicates":10000,"seed":2026}}}

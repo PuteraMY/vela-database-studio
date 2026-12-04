@@ -1,5 +1,22 @@
 # Testing record
 
+## Phase 1 frontend verification (2026-12-04)
+
+| Local command | Result |
+| --- | --- |
+| `npm run verify` | Skill hashes verified, strict TypeScript and ESLint passed, 722/722 tests across 16 files passed, production build passed. |
+| `npm run test:e2e` | 80/80 on the development app across desktop and mobile. |
+| `npm run test:production` | 80/80 on the static build, including headers, reduced motion, accessibility and the 100k-row grid. |
+| `npm run curated` | 100/100 SQLite comparisons passed. |
+| `npm run fuzz` | 5,000/5,000 matched, seed 355866. |
+| `npm ci` and `npm audit` | Clean install resolved ESLint → cross-spawn 7.1.2. Full JSON audit reported 0 findings at every severity and the CI moderate-threshold audit passed. |
+
+The security-gate rerun used the updated lockfile. The previous audit at `0a99032` failed on cross-spawn 7.0.6. Both advisories are covered by 7.1.2 within the existing ESLint range. A recursive comparison found every production build file byte-identical to the accepted frontend. [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)
+
+Both final browser runs had zero skipped, flaky or unexpected cases. Intermediate runs exposed a missing keyboard stop on the editor scroller and a new-query caret in the introductory comment. The final keyboard-exit test asserts the next visible control on each layout. The focused editor case passed three times per project. Seven additional browser cases cover statement selection through DDL, keyboard scrolling, search and disclosure state, replay synchronization, virtual-window positioning, and editor focus. The responsive suite also checks drawer focus restoration and exit.
+
+All published benchmark commands, the internal read benchmark and the full controlled profiling protocol completed. The scripted viewport inspection reported zero issues and matching viewport, body and document widths at 360, 390, 768, 1100 and 1440 px. [Measurements and screenshots](evidence/phase1/README.md)
+
 ## P1C-2C verification (2026-11-19)
 
 `npx vitest run tests/profiling-metrics.test.ts tests/profiling-integration.test.ts` passed **14/14** (0.767s). Tests check finite samples, known median/variance, deterministic paired bootstrap/A-A controls, clipping and union of overlapping GC intervals, duration-weighted CPU self attribution, allocation self totals, malformed inputs and actual retention of collected allocation samples in Node's inspector. The runtime test allocates/discards arrays, forces collection, and distinguishes sampling with collected-object flags from surviving-only sampling. No engine tests were changed.

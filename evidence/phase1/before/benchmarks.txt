@@ -1,0 +1,27 @@
+
+> vela-studio@0.1.0 benchmark
+> tsx tools/benchmark.ts && tsx tools/benchmark-indexed-select.ts
+
+Primary-key point predicate: median 112.026 ms; p95 114.005 ms; scanned 100000; target <5 ms (not met)
+Aggregate scan: median 143.326 ms; p95 147.945 ms; scanned 100000; target <1000 ms (met)
+100k result materialization: median 245.018 ms; p95 253.303 ms; scanned 100000; target none
+100k × 100 two-table join: median 2432.331 ms; p95 2480.380 ms; scanned 100100; target <1000 ms (not met)
+Saved artifacts/benchmark.json. Restore median 245.767 ms; process RSS 455.7 MiB.
+Preparing paired SQL benchmark: 1000 rows, three explicit indexes per database.
+1000 existing unique key: SQL auto median 0.186071 ms; scan 1.539442 ms; 1 result rows.
+1000 missing unique key: SQL auto median 0.109776 ms; scan 1.472071 ms; 0 result rows.
+1000 four non-unique matches: SQL auto median 0.160381 ms; scan 1.514695 ms; 4 result rows.
+1000 ten-percent matches: SQL auto median 0.595869 ms; scan 1.540084 ms; 100 result rows.
+1000 ten-percent key with LIMIT 1: SQL auto median 0.078619 ms; scan 0.039730 ms; 1 result rows.
+Preparing paired SQL benchmark: 10000 rows, three explicit indexes per database.
+10000 existing unique key: SQL auto median 0.186141 ms; scan 13.114503 ms; 1 result rows.
+10000 missing unique key: SQL auto median 0.180592 ms; scan 12.660879 ms; 0 result rows.
+10000 four non-unique matches: SQL auto median 0.219220 ms; scan 13.114934 ms; 4 result rows.
+10000 ten-percent matches: SQL auto median 5.214727 ms; scan 14.634266 ms; 1000 result rows.
+10000 ten-percent key with LIMIT 1: SQL auto median 0.096176 ms; scan 0.041673 ms; 1 result rows.
+Preparing paired SQL benchmark: 100000 rows, three explicit indexes per database.
+100000 existing unique key: SQL auto median 0.316217 ms; scan 134.673748 ms; 1 result rows.
+100000 missing unique key: SQL auto median 0.298680 ms; scan 135.375126 ms; 0 result rows.
+100000 four non-unique matches: SQL auto median 0.340714 ms; scan 136.954703 ms; 4 result rows.
+100000 ten-percent matches: SQL auto median 48.274633 ms; scan 148.780708 ms; 10000 result rows.
+100000 ten-percent key with LIMIT 1: SQL auto median 0.041783 ms; scan 0.034112 ms; 1 result rows.
