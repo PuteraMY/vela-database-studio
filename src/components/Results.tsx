@@ -322,7 +322,7 @@ export function Results({
             >
               <thead>
                 <tr>
-                  <th className="row-number">#</th>
+                  <th className="row-number" scope="col" aria-label="Nombor baris">#</th>
                   {result.columns.map((name, i) => (
                     <th
                       key={`${name}-${i}`}
