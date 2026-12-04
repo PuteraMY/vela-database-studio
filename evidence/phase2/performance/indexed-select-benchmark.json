@@ -1,0 +1,4731 @@
+{
+  "command": "npm run benchmark (tools/benchmark-indexed-select.ts)",
+  "startedAt": "2026-12-04T08:46:56.213Z",
+  "finishedAt": "2026-12-04T08:48:17.343Z",
+  "sourceHashAtStart": "ac82957f4426c260dff1ef3325e3f1eece3b1fa8e8fff1b229c8aa94241b2ca7",
+  "sourceHashAtEnd": "ac82957f4426c260dff1ef3325e3f1eece3b1fa8e8fff1b229c8aa94241b2ca7",
+  "hardware": {
+    "platform": "linux",
+    "release": "6.18.64",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "visibleCpus": 3,
+    "availableParallelism": 2,
+    "cpuQuota": "200000 100000",
+    "memoryLimit": "8589934592",
+    "node": "v24.22.3"
+  },
+  "methodology": {
+    "warmupsPerMode": 2,
+    "repetitionsPerMode": 9,
+    "modeOrder": "Alternated per repetition",
+    "wallIncludes": "SQL parsing, binding, selection, lookup/scan, row resolution/qualification, WHERE, projection, ORDER BY/LIMIT and complete materialization",
+    "excluded": "Fixture generation, restore/index creation, invariant checks, assertions, Worker transfer and DOM",
+    "engineMs": "Existing engine timer excludes parsing/dispatch",
+    "sourceMs": "Source Operator time includes lookup/validation/resolution/qualification together; not isolated resolver time",
+    "data": "IDs 1..N, small_key=floor((id-1)/4), broad_key=(id-1)%10, payload='Row '+id. Identical rows/catalog in both databases. Three explicit indexes; auto vs forced scan differs only in access selection.",
+    "caveats": [
+      "Shared Node host, warmed repeated keys, no concurrent DML; not a browser or production latency guarantee.",
+      "Nine-sample nearest-rank p95 is the maximum; do not interpret it as a field tail-latency estimate.",
+      "Indexed equality streams validated rows; downstream LIMIT may stop early. Trace match counts measure consumed entries, not total key cardinality. ORDER BY and aggregates still consume all required rows.",
+      "LIMIT without ORDER BY verifies the existing stable source order; SQL generally does not guarantee unordered result order."
+    ]
+  },
+  "results": [
+    {
+      "size": 1000,
+      "loadMs": 447.105822,
+      "measurements": [
+        {
+          "name": "existing unique key",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE id=501",
+          "cardinality": 1,
+          "indexed": {
+            "wallMedianMs": 0.27333200000009583,
+            "wallP95Ms": 0.5634800000000268,
+            "wallMinMs": 0.15274999999996908,
+            "wallMaxMs": 0.5634800000000268,
+            "engineMedianMs": 0.2284750000000031,
+            "sourceMedianMs": 0.10861399999998866,
+            "samples": [
+              {
+                "wallMs": 0.24299700000005942,
+                "engineMs": 0.19558500000005097,
+                "sourceMs": 0.09048699999993914,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.399091999999996,
+                "engineMs": 0.30055300000003626,
+                "sourceMs": 0.15915099999995164,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.3502690000000257,
+                "engineMs": 0.25101900000004207,
+                "sourceMs": 0.10752199999990353,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2646899999999732,
+                "engineMs": 0.2284750000000031,
+                "sourceMs": 0.13973199999998087,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.27333200000009583,
+                "engineMs": 0.20901500000002216,
+                "sourceMs": 0.11891800000000785,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2746640000000298,
+                "engineMs": 0.24420899999995527,
+                "sourceMs": 0.1373279999999113,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.21003699999994296,
+                "engineMs": 0.18149399999992966,
+                "sourceMs": 0.10861399999998866,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.15274999999996908,
+                "engineMs": 0.12762199999997392,
+                "sourceMs": 0.07128799999998137,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.5634800000000268,
+                "engineMs": 0.5412969999999859,
+                "sourceMs": 0.06892400000015186,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 1.5818560000000161,
+            "wallP95Ms": 2.5909489999999096,
+            "wallMinMs": 1.5047799999999825,
+            "wallMaxMs": 2.5909489999999096,
+            "engineMedianMs": 1.556067999999982,
+            "sourceMedianMs": 1.2041359999994938,
+            "samples": [
+              {
+                "wallMs": 1.819674999999961,
+                "engineMs": 1.7830800000000409,
+                "sourceMs": 1.3263980000003812,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.7551479999999628,
+                "engineMs": 1.693074999999908,
+                "sourceMs": 1.3281919999985803,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.6971200000000408,
+                "engineMs": 1.5941249999999627,
+                "sourceMs": 1.2041359999994938,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 2.5909489999999096,
+                "engineMs": 2.5574080000000095,
+                "sourceMs": 1.5318799999998873,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.5047799999999825,
+                "engineMs": 1.4792109999999639,
+                "sourceMs": 1.1707580000019107,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.5818560000000161,
+                "engineMs": 1.556067999999982,
+                "sourceMs": 1.223028999997382,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.5709600000000137,
+                "engineMs": 1.535617000000002,
+                "sourceMs": 1.156878999998412,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.5171179999999822,
+                "engineMs": 1.48939699999994,
+                "sourceMs": 1.162717000000498,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.5328329999999823,
+                "engineMs": 1.5064519999999675,
+                "sourceMs": 1.1661920000009331,
+                "returned": 1,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "missing unique key",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE id=1001",
+          "cardinality": 0,
+          "indexed": {
+            "wallMedianMs": 0.11630600000000868,
+            "wallP95Ms": 0.22116400000004433,
+            "wallMinMs": 0.08322500000008404,
+            "wallMaxMs": 0.22116400000004433,
+            "engineMedianMs": 0.09284000000002379,
+            "sourceMedianMs": 0.04856299999994462,
+            "samples": [
+              {
+                "wallMs": 0.22116400000004433,
+                "engineMs": 0.1136909999999034,
+                "sourceMs": 0.05361100000004626,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.20172500000001037,
+                "engineMs": 0.16878400000007332,
+                "sourceMs": 0.06037100000003193,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.09922999999992044,
+                "engineMs": 0.07384100000001581,
+                "sourceMs": 0.03958999999997559,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.14349700000002485,
+                "engineMs": 0.0932109999999966,
+                "sourceMs": 0.04953400000010788,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.08771200000001045,
+                "engineMs": 0.06731200000001536,
+                "sourceMs": 0.03784700000005614,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.11630600000000868,
+                "engineMs": 0.09284000000002379,
+                "sourceMs": 0.049165000000016335,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.08947499999999309,
+                "engineMs": 0.07294000000001688,
+                "sourceMs": 0.044236999999952786,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.15087800000003426,
+                "engineMs": 0.09641599999997652,
+                "sourceMs": 0.04856299999994462,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.08322500000008404,
+                "engineMs": 0.06614000000001852,
+                "sourceMs": 0.03608500000007098,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 1.5879850000000033,
+            "wallP95Ms": 1.8633610000000544,
+            "wallMinMs": 1.3878140000000485,
+            "wallMaxMs": 1.8633610000000544,
+            "engineMedianMs": 1.563128000000006,
+            "sourceMedianMs": 1.303277999999409,
+            "samples": [
+              {
+                "wallMs": 1.5879850000000033,
+                "engineMs": 1.563128000000006,
+                "sourceMs": 1.303277999999409,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.8633610000000544,
+                "engineMs": 1.8312720000000127,
+                "sourceMs": 1.509679999999321,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.5091360000000122,
+                "engineMs": 1.488615999999979,
+                "sourceMs": 1.1621250000009695,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.3878140000000485,
+                "engineMs": 1.3533820000000105,
+                "sourceMs": 1.0941050000030828,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.630610000000047,
+                "engineMs": 1.6103090000000293,
+                "sourceMs": 1.3532279999989214,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.4238480000000209,
+                "engineMs": 1.3971670000000813,
+                "sourceMs": 1.1417829999987816,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.738693000000012,
+                "engineMs": 1.7225089999999454,
+                "sourceMs": 1.4804529999995566,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.4842690000000403,
+                "engineMs": 1.4472230000000081,
+                "sourceMs": 1.1344809999986865,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.841858000000002,
+                "engineMs": 1.8267560000000458,
+                "sourceMs": 1.4138230000027079,
+                "returned": 0,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "four non-unique matches",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE small_key=125 ORDER BY id",
+          "cardinality": 4,
+          "indexed": {
+            "wallMedianMs": 0.16229499999997188,
+            "wallP95Ms": 0.2945049999999583,
+            "wallMinMs": 0.11173899999994319,
+            "wallMaxMs": 0.2945049999999583,
+            "engineMedianMs": 0.13952099999994516,
+            "sourceMedianMs": 0.06677999999999429,
+            "samples": [
+              {
+                "wallMs": 0.15931100000000242,
+                "engineMs": 0.1303259999999682,
+                "sourceMs": 0.06433799999990697,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.16229499999997188,
+                "engineMs": 0.13952099999994516,
+                "sourceMs": 0.07765699999993103,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2661209999999983,
+                "engineMs": 0.24247600000001057,
+                "sourceMs": 0.14117299999998068,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.14418799999998555,
+                "engineMs": 0.12265500000000884,
+                "sourceMs": 0.0643769999998085,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.11173899999994319,
+                "engineMs": 0.09397199999989425,
+                "sourceMs": 0.05231800000001385,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2945049999999583,
+                "engineMs": 0.2640989999999874,
+                "sourceMs": 0.1352350000000797,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.14096300000005613,
+                "engineMs": 0.11653599999999642,
+                "sourceMs": 0.056997000000023945,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.1710880000000543,
+                "engineMs": 0.1502770000000737,
+                "sourceMs": 0.06677999999999429,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.23598600000002534,
+                "engineMs": 0.21560599999997976,
+                "sourceMs": 0.10344599999996262,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 1.4720609999999397,
+            "wallP95Ms": 2.2631540000000996,
+            "wallMinMs": 1.3475630000000365,
+            "wallMaxMs": 2.2631540000000996,
+            "engineMedianMs": 1.3958259999999427,
+            "sourceMedianMs": 1.0975110000024415,
+            "samples": [
+              {
+                "wallMs": 1.7834609999999884,
+                "engineMs": 1.3958259999999427,
+                "sourceMs": 1.0860139999970215,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.3720400000000836,
+                "engineMs": 1.3447889999999916,
+                "sourceMs": 1.0975110000024415,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.4033070000000407,
+                "engineMs": 1.3744239999999763,
+                "sourceMs": 1.072441000001504,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.3475630000000365,
+                "engineMs": 1.3233459999999013,
+                "sourceMs": 1.0779130000025816,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 2.2631540000000996,
+                "engineMs": 2.245767999999998,
+                "sourceMs": 1.7894170000000713,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.867988999999966,
+                "engineMs": 1.8368810000000622,
+                "sourceMs": 1.5758439999995062,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.4720609999999397,
+                "engineMs": 1.4521310000000085,
+                "sourceMs": 1.1584829999994781,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.3489250000000084,
+                "engineMs": 1.3225649999999405,
+                "sourceMs": 1.075142000001506,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 2.1744500000000926,
+                "engineMs": 2.1421020000000226,
+                "sourceMs": 1.7175629999991315,
+                "returned": 4,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "ten-percent matches",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE broad_key=3 ORDER BY id",
+          "cardinality": 100,
+          "indexed": {
+            "wallMedianMs": 0.6415379999999686,
+            "wallP95Ms": 0.9751009999999951,
+            "wallMinMs": 0.5277360000000044,
+            "wallMaxMs": 0.9751009999999951,
+            "engineMedianMs": 0.6184429999999566,
+            "sourceMedianMs": 0.3995920000008937,
+            "samples": [
+              {
+                "wallMs": 0.8822709999999461,
+                "engineMs": 0.8411689999999226,
+                "sourceMs": 0.45703999999989264,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.5924929999999904,
+                "engineMs": 0.5667949999999564,
+                "sourceMs": 0.35993999999993775,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.8018099999999322,
+                "engineMs": 0.778964999999971,
+                "sourceMs": 0.5360560000002579,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.5585320000000138,
+                "engineMs": 0.5290079999999762,
+                "sourceMs": 0.34054200000025503,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.6415379999999686,
+                "engineMs": 0.6184429999999566,
+                "sourceMs": 0.3995920000008937,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.5277360000000044,
+                "engineMs": 0.5057430000000522,
+                "sourceMs": 0.3252740000008316,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.5687180000001035,
+                "engineMs": 0.5434000000000196,
+                "sourceMs": 0.36629199999981665,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.7262650000000122,
+                "engineMs": 0.6975129999999581,
+                "sourceMs": 0.4718690000004244,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.9751009999999951,
+                "engineMs": 0.9241040000000567,
+                "sourceMs": 0.6012880000005225,
+                "returned": 100,
+                "sourceRowsOut": 100,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 100,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 1.7719230000000152,
+            "wallP95Ms": 2.5867920000000595,
+            "wallMinMs": 1.4305980000000318,
+            "wallMaxMs": 2.5867920000000595,
+            "engineMedianMs": 1.746644999999944,
+            "sourceMedianMs": 1.2510569999981271,
+            "samples": [
+              {
+                "wallMs": 1.9648240000000214,
+                "engineMs": 1.8971520000000055,
+                "sourceMs": 1.3818039999988514,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.499100999999996,
+                "engineMs": 1.4699170000000095,
+                "sourceMs": 1.1119370000019444,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 2.4389489999999796,
+                "engineMs": 2.3978570000000445,
+                "sourceMs": 1.9149359999997841,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.7218880000000354,
+                "engineMs": 1.6175399999999627,
+                "sourceMs": 1.1804709999992156,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.7719230000000152,
+                "engineMs": 1.746644999999944,
+                "sourceMs": 1.2510569999981271,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.4305980000000318,
+                "engineMs": 1.3999220000000605,
+                "sourceMs": 1.0378889999981311,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.894268000000011,
+                "engineMs": 1.8716640000000098,
+                "sourceMs": 1.5265300000005482,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 1.6295690000000604,
+                "engineMs": 1.599283000000014,
+                "sourceMs": 1.1510209999960352,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 2.5867920000000595,
+                "engineMs": 2.5473929999999427,
+                "sourceMs": 1.9221670000015365,
+                "returned": 100,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "ten-percent key with LIMIT 1",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE broad_key=3 LIMIT 1",
+          "cardinality": 1,
+          "indexed": {
+            "wallMedianMs": 0.08453800000006595,
+            "wallP95Ms": 0.21785799999997835,
+            "wallMinMs": 0.07410099999992781,
+            "wallMaxMs": 0.21785799999997835,
+            "engineMedianMs": 0.07115699999997105,
+            "sourceMedianMs": 0.03861800000004223,
+            "samples": [
+              {
+                "wallMs": 0.21785799999997835,
+                "engineMs": 0.16404800000009345,
+                "sourceMs": 0.0856099999999742,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.08881399999995665,
+                "engineMs": 0.07791800000006788,
+                "sourceMs": 0.04497800000001462,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.08453800000006595,
+                "engineMs": 0.07115699999997105,
+                "sourceMs": 0.0382680000000164,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.12676100000010138,
+                "engineMs": 0.11696599999993396,
+                "sourceMs": 0.08617000000003827,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.09615500000006705,
+                "engineMs": 0.07990099999994982,
+                "sourceMs": 0.04363599999999224,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.07767699999999422,
+                "engineMs": 0.06861300000002757,
+                "sourceMs": 0.03861800000004223,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.07531400000004851,
+                "engineMs": 0.06390599999997448,
+                "sourceMs": 0.034762000000000626,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.07410099999992781,
+                "engineMs": 0.06437700000003588,
+                "sourceMs": 0.037195999999994456,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.0792589999999791,
+                "engineMs": 0.06821200000001681,
+                "sourceMs": 0.036465000000021064,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "retain-small-table",
+                    "detail": "Laluan indeks sedia ada dikekalkan untuk jadual kecil.",
+                    "tableRows": 1000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 0.03967000000000098,
+            "wallP95Ms": 0.06730200000004061,
+            "wallMinMs": 0.035584000000085325,
+            "wallMaxMs": 0.06730200000004061,
+            "engineMedianMs": 0.028742999999963104,
+            "sourceMedianMs": 0.005777999999963868,
+            "samples": [
+              {
+                "wallMs": 0.06730200000004061,
+                "engineMs": 0.04737199999999575,
+                "sourceMs": 0.006077999999888561,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.04245400000002064,
+                "engineMs": 0.029925000000048385,
+                "sourceMs": 0.005777999999963868,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.04195300000003499,
+                "engineMs": 0.030114999999909742,
+                "sourceMs": 0.005798000000027059,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.03939000000002579,
+                "engineMs": 0.028742999999963104,
+                "sourceMs": 0.005406999999991058,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.04342600000006769,
+                "engineMs": 0.03105700000003253,
+                "sourceMs": 0.0058189999998603525,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.035584000000085325,
+                "engineMs": 0.025467999999932545,
+                "sourceMs": 0.00549700000010489,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.03967000000000098,
+                "engineMs": 0.02765199999998913,
+                "sourceMs": 0.005509000000074593,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.036555999999905,
+                "engineMs": 0.027692000000001826,
+                "sourceMs": 0.0052980000001525696,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.038888000000042666,
+                "engineMs": 0.02788199999997687,
+                "sourceMs": 0.006409999999959837,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "loadMs": 5405.230946,
+      "measurements": [
+        {
+          "name": "existing unique key",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE id=5001",
+          "cardinality": 1,
+          "indexed": {
+            "wallMedianMs": 0.19056799999998475,
+            "wallP95Ms": 0.4790229999998701,
+            "wallMinMs": 0.10241399999995338,
+            "wallMaxMs": 0.4790229999998701,
+            "engineMedianMs": 0.15443299999969895,
+            "sourceMedianMs": 0.08498900000085996,
+            "samples": [
+              {
+                "wallMs": 0.4790229999998701,
+                "engineMs": 0.4438300000001618,
+                "sourceMs": 0.3724309999997786,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.24314700000013545,
+                "engineMs": 0.2023349999999482,
+                "sourceMs": 0.12336700000014389,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.11020600000028935,
+                "engineMs": 0.09180899999955727,
+                "sourceMs": 0.05166800000006333,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.19811899999967864,
+                "engineMs": 0.16102299999965908,
+                "sourceMs": 0.0886529999997947,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.1286340000006021,
+                "engineMs": 0.11273999999957596,
+                "sourceMs": 0.0769559999998819,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.19056799999998475,
+                "engineMs": 0.15443299999969895,
+                "sourceMs": 0.08498900000085996,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.10241399999995338,
+                "engineMs": 0.0866809999997713,
+                "sourceMs": 0.05256000000008498,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2270829999997659,
+                "engineMs": 0.1960959999996703,
+                "sourceMs": 0.13271000000077038,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.15251999999964028,
+                "engineMs": 0.1349239999999554,
+                "sourceMs": 0.06415799999922456,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 12.80238300000019,
+            "wallP95Ms": 15.986666999999215,
+            "wallMinMs": 12.28565400000025,
+            "wallMaxMs": 15.986666999999215,
+            "engineMedianMs": 12.764266000000134,
+            "sourceMedianMs": 10.778964000004635,
+            "samples": [
+              {
+                "wallMs": 13.349278000000595,
+                "engineMs": 13.32664400000067,
+                "sourceMs": 11.078369999966526,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 15.986666999999215,
+                "engineMs": 15.951002999999218,
+                "sourceMs": 13.593981000035456,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.428789999999935,
+                "engineMs": 12.413746999999603,
+                "sourceMs": 10.38533999995343,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 13.009606000000531,
+                "engineMs": 12.975784999999632,
+                "sourceMs": 10.918380999982219,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.338362999999845,
+                "engineMs": 12.321867999999995,
+                "sourceMs": 10.2949099999596,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 13.262486999999965,
+                "engineMs": 13.226924000000508,
+                "sourceMs": 11.232332000022325,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.53793399999995,
+                "engineMs": 12.522941000000174,
+                "sourceMs": 10.439803999992364,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.28565400000025,
+                "engineMs": 12.249397999999928,
+                "sourceMs": 10.283973000001424,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.80238300000019,
+                "engineMs": 12.764266000000134,
+                "sourceMs": 10.778964000004635,
+                "returned": 1,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "missing unique key",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE id=10001",
+          "cardinality": 0,
+          "indexed": {
+            "wallMedianMs": 0.18553900000006252,
+            "wallP95Ms": 0.2538329999997586,
+            "wallMinMs": 0.09720699999979843,
+            "wallMaxMs": 0.2538329999997586,
+            "engineMedianMs": 0.15111799999976938,
+            "sourceMedianMs": 0.0848679999999149,
+            "samples": [
+              {
+                "wallMs": 0.21783899999991263,
+                "engineMs": 0.1826359999995475,
+                "sourceMs": 0.08960500000011962,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.18553900000006252,
+                "engineMs": 0.15111799999976938,
+                "sourceMs": 0.0848679999999149,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.10157299999991665,
+                "engineMs": 0.08605999999963387,
+                "sourceMs": 0.053501000000323984,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.17034699999931036,
+                "engineMs": 0.14055199999984325,
+                "sourceMs": 0.08000099999935628,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.09720699999979843,
+                "engineMs": 0.08190300000023853,
+                "sourceMs": 0.0543920000000071,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2538329999997586,
+                "engineMs": 0.20010199999978795,
+                "sourceMs": 0.12199400000008609,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.243876999999884,
+                "engineMs": 0.19891999999981635,
+                "sourceMs": 0.09382099999947968,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.21131900000000314,
+                "engineMs": 0.16447799999968993,
+                "sourceMs": 0.09877899999992223,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.1010630000000674,
+                "engineMs": 0.08583999999973457,
+                "sourceMs": 0.05368999999973312,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 12.425513999999566,
+            "wallP95Ms": 13.157118000000082,
+            "wallMinMs": 12.293134999999893,
+            "wallMaxMs": 13.157118000000082,
+            "engineMedianMs": 12.387065999999322,
+            "sourceMedianMs": 10.449528999953145,
+            "samples": [
+              {
+                "wallMs": 12.393635999999788,
+                "engineMs": 12.373977000000195,
+                "sourceMs": 10.340551000044798,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.861031999999796,
+                "engineMs": 12.825807999999597,
+                "sourceMs": 10.836132999961592,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.37068199999976,
+                "engineMs": 12.355549999999312,
+                "sourceMs": 10.34032300000581,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.381328000000394,
+                "engineMs": 12.349108999999771,
+                "sourceMs": 10.37728700000116,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.751627000000553,
+                "engineMs": 12.737605999999687,
+                "sourceMs": 10.781484000001,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.425513999999566,
+                "engineMs": 12.387065999999322,
+                "sourceMs": 10.449528999953145,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 13.157118000000082,
+                "engineMs": 13.12633200000073,
+                "sourceMs": 11.047211999993124,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.293134999999893,
+                "engineMs": 12.256029000000126,
+                "sourceMs": 10.2968729999875,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.739669000000504,
+                "engineMs": 12.724747000000207,
+                "sourceMs": 10.775507000063044,
+                "returned": 0,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "four non-unique matches",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE small_key=1250 ORDER BY id",
+          "cardinality": 4,
+          "indexed": {
+            "wallMedianMs": 0.2669430000005377,
+            "wallP95Ms": 0.45768999999927473,
+            "wallMinMs": 0.14126300000043557,
+            "wallMaxMs": 0.45768999999927473,
+            "engineMedianMs": 0.18973600000026636,
+            "sourceMedianMs": 0.11463300000013987,
+            "samples": [
+              {
+                "wallMs": 0.2852100000000064,
+                "engineMs": 0.22441900000012538,
+                "sourceMs": 0.12258400000064285,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.23039699999935692,
+                "engineMs": 0.18716300000050978,
+                "sourceMs": 0.10579900000084308,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2434979999998177,
+                "engineMs": 0.13403199999993376,
+                "sourceMs": 0.07510400000046502,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.36097399999925983,
+                "engineMs": 0.3002329999999347,
+                "sourceMs": 0.20163399999910325,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.14126300000043557,
+                "engineMs": 0.11998099999982514,
+                "sourceMs": 0.06995500000084576,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.26737299999967945,
+                "engineMs": 0.22655099999974482,
+                "sourceMs": 0.13137900000037916,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2669430000005377,
+                "engineMs": 0.18973600000026636,
+                "sourceMs": 0.07007499999690481,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.45768999999927473,
+                "engineMs": 0.39676800000052026,
+                "sourceMs": 0.27161100000012084,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.20011200000044482,
+                "engineMs": 0.1750739999997677,
+                "sourceMs": 0.11463300000013987,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 13.435427999999774,
+            "wallP95Ms": 16.881546999999955,
+            "wallMinMs": 12.60308299999997,
+            "wallMaxMs": 16.881546999999955,
+            "engineMedianMs": 13.315507000000252,
+            "sourceMedianMs": 11.113771999972414,
+            "samples": [
+              {
+                "wallMs": 16.881546999999955,
+                "engineMs": 16.85790100000031,
+                "sourceMs": 14.778422000012142,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.907121000000188,
+                "engineMs": 12.858647999999448,
+                "sourceMs": 10.737819999961175,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 14.115053000000444,
+                "engineMs": 14.096135000000686,
+                "sourceMs": 11.955640000062886,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.837345000000823,
+                "engineMs": 12.795852999999624,
+                "sourceMs": 10.662333999967814,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 13.183176999999887,
+                "engineMs": 13.167014000000563,
+                "sourceMs": 11.113771999972414,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 12.60308299999997,
+                "engineMs": 12.563352000000123,
+                "sourceMs": 10.466954000008627,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 14.331991000000016,
+                "engineMs": 14.309636000000864,
+                "sourceMs": 12.011641000015516,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 13.435427999999774,
+                "engineMs": 13.315507000000252,
+                "sourceMs": 10.934317000077499,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 13.805527000000438,
+                "engineMs": 13.783093000000008,
+                "sourceMs": 11.124900999971032,
+                "returned": 4,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "ten-percent matches",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE broad_key=3 ORDER BY id",
+          "cardinality": 1000,
+          "indexed": {
+            "wallMedianMs": 5.658215999999811,
+            "wallP95Ms": 6.595159000000422,
+            "wallMinMs": 4.907213000000411,
+            "wallMaxMs": 6.595159000000422,
+            "engineMedianMs": 5.614580000000387,
+            "sourceMedianMs": 3.852062999987538,
+            "samples": [
+              {
+                "wallMs": 6.352241999999933,
+                "engineMs": 6.284931000000142,
+                "sourceMs": 4.215487000040412,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 6.217139000000316,
+                "engineMs": 6.150058000000172,
+                "sourceMs": 4.047109000004639,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 5.566678000000138,
+                "engineMs": 5.511193999999705,
+                "sourceMs": 3.5840259999886257,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 5.435188999999809,
+                "engineMs": 5.3808179999996355,
+                "sourceMs": 3.7134169999881124,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 4.907213000000411,
+                "engineMs": 4.865388999999595,
+                "sourceMs": 3.303156999998464,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 5.502752000000328,
+                "engineMs": 5.439274999999725,
+                "sourceMs": 3.852062999987538,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 5.961583999999675,
+                "engineMs": 5.857836999999563,
+                "sourceMs": 4.251363000003948,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 6.595159000000422,
+                "engineMs": 6.479334999999992,
+                "sourceMs": 4.416860999992423,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 5.658215999999811,
+                "engineMs": 5.614580000000387,
+                "sourceMs": 3.5852719999975307,
+                "returned": 1000,
+                "sourceRowsOut": 1000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 15.173910999999862,
+            "wallP95Ms": 19.321938000000046,
+            "wallMinMs": 14.167491999999584,
+            "wallMaxMs": 19.321938000000046,
+            "engineMedianMs": 15.112428000000364,
+            "sourceMedianMs": 11.141782000027888,
+            "samples": [
+              {
+                "wallMs": 16.69651799999974,
+                "engineMs": 16.64293700000053,
+                "sourceMs": 12.178218000024572,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 15.34955600000012,
+                "engineMs": 15.252578999999969,
+                "sourceMs": 11.141782000027888,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 14.687176999999792,
+                "engineMs": 14.635377999999946,
+                "sourceMs": 10.507759000031001,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 14.856931999999688,
+                "engineMs": 14.803753000000142,
+                "sourceMs": 10.988186000000496,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 15.575235999999677,
+                "engineMs": 15.535957000000053,
+                "sourceMs": 11.302426999925046,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 15.173910999999862,
+                "engineMs": 15.112428000000364,
+                "sourceMs": 11.302168000013808,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 14.18093299999964,
+                "engineMs": 14.123727000000144,
+                "sourceMs": 10.478041000049416,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 19.321938000000046,
+                "engineMs": 19.270940999999766,
+                "sourceMs": 15.095419999996011,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 14.167491999999584,
+                "engineMs": 14.125278000000435,
+                "sourceMs": 10.625085999961811,
+                "returned": 1000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "ten-percent key with LIMIT 1",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE broad_key=3 LIMIT 1",
+          "cardinality": 1,
+          "indexed": {
+            "wallMedianMs": 0.050895999999738706,
+            "wallP95Ms": 0.0793999999996231,
+            "wallMinMs": 0.03686500000003434,
+            "wallMaxMs": 0.0793999999996231,
+            "engineMedianMs": 0.03872800000044663,
+            "sourceMedianMs": 0.005038999998760119,
+            "samples": [
+              {
+                "wallMs": 0.0493849999993472,
+                "engineMs": 0.03872800000044663,
+                "sourceMs": 0.005038999998760119,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.05089700000007724,
+                "engineMs": 0.03982999999971071,
+                "sourceMs": 0.004958999999871594,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.06753199999911885,
+                "engineMs": 0.047410999999556225,
+                "sourceMs": 0.006360000000313448,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.0793999999996231,
+                "engineMs": 0.06975500000044121,
+                "sourceMs": 0.005539000000680971,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.050895999999738706,
+                "engineMs": 0.03723600000012084,
+                "sourceMs": 0.004969000000528467,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.03686500000003434,
+                "engineMs": 0.028623000000152388,
+                "sourceMs": 0.004667999998673622,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.07249900000078924,
+                "engineMs": 0.06314500000007683,
+                "sourceMs": 0.03493400000024849,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.04260400000021036,
+                "engineMs": 0.032559000000219385,
+                "sourceMs": 0.005056999999396794,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.03917900000033114,
+                "engineMs": 0.030076000000008207,
+                "sourceMs": 0.004888999999820953,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 10000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 0.03945999999996275,
+            "wallP95Ms": 0.18279600000005303,
+            "wallMinMs": 0.032067999999526364,
+            "wallMaxMs": 0.18279600000005303,
+            "engineMedianMs": 0.026960999999573687,
+            "sourceMedianMs": 0.004927000000861881,
+            "samples": [
+              {
+                "wallMs": 0.16019200000027922,
+                "engineMs": 0.1214140000001862,
+                "sourceMs": 0.007272000000739354,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.05282000000079279,
+                "engineMs": 0.03380100000049424,
+                "sourceMs": 0.004927000000861881,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.18279600000005303,
+                "engineMs": 0.0505459999994855,
+                "sourceMs": 0.00584900000012567,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.03945999999996275,
+                "engineMs": 0.026960999999573687,
+                "sourceMs": 0.005037000000811531,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.03561400000035064,
+                "engineMs": 0.02515800000037416,
+                "sourceMs": 0.004908000001705659,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.03302900000016962,
+                "engineMs": 0.02393599999959406,
+                "sourceMs": 0.004958999999871594,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.04572900000039226,
+                "engineMs": 0.030936999999539694,
+                "sourceMs": 0.0048260000003210735,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.034072000000378466,
+                "engineMs": 0.02489800000057585,
+                "sourceMs": 0.004915000000437431,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.032067999999526364,
+                "engineMs": 0.023235999999997148,
+                "sourceMs": 0.004885999999714841,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 100000,
+      "loadMs": 65408.320664,
+      "measurements": [
+        {
+          "name": "existing unique key",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE id=50001",
+          "cardinality": 1,
+          "indexed": {
+            "wallMedianMs": 0.304839999997057,
+            "wallP95Ms": 0.3951260000030743,
+            "wallMinMs": 0.12253500000224449,
+            "wallMaxMs": 0.3951260000030743,
+            "engineMedianMs": 0.2385199999989709,
+            "sourceMedianMs": 0.12414800000260584,
+            "samples": [
+              {
+                "wallMs": 0.3951260000030743,
+                "engineMs": 0.32377799999085255,
+                "sourceMs": 0.20381799999449868,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.34116500000527594,
+                "engineMs": 0.27390300000843126,
+                "sourceMs": 0.13338199999998324,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.1396309999981895,
+                "engineMs": 0.11837899999227375,
+                "sourceMs": 0.06915399999707006,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.304839999997057,
+                "engineMs": 0.2385199999989709,
+                "sourceMs": 0.12414800000260584,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.13602499999979045,
+                "engineMs": 0.1188689999980852,
+                "sourceMs": 0.07921999999962281,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.3449499999987893,
+                "engineMs": 0.27260100000421517,
+                "sourceMs": 0.14231500001915265,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.12253500000224449,
+                "engineMs": 0.1047580000013113,
+                "sourceMs": 0.06488799997896422,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.3306790000060573,
+                "engineMs": 0.2627669999928912,
+                "sourceMs": 0.13449400001263712,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.12813300000561867,
+                "engineMs": 0.10864399999263696,
+                "sourceMs": 0.0717270000022836,
+                "returned": 1,
+                "sourceRowsOut": 1,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 1,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 128.0655640000041,
+            "wallP95Ms": 138.29478299999028,
+            "wallMinMs": 125.73166400000628,
+            "wallMaxMs": 138.29478299999028,
+            "engineMedianMs": 127.98893799999496,
+            "sourceMedianMs": 108.16200700243644,
+            "samples": [
+              {
+                "wallMs": 126.99630199999956,
+                "engineMs": 126.9667380000028,
+                "sourceMs": 107.42404800257646,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 128.0655640000041,
+                "engineMs": 127.98893799999496,
+                "sourceMs": 108.16200700243644,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 136.70145100000082,
+                "engineMs": 136.68166099999507,
+                "sourceMs": 116.24711199900776,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 131.15180999999575,
+                "engineMs": 131.07977100000426,
+                "sourceMs": 110.787089998179,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 126.62735499998962,
+                "engineMs": 126.60797599999933,
+                "sourceMs": 106.98260599873902,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 133.6576100000093,
+                "engineMs": 133.58191500000248,
+                "sourceMs": 111.83371999724477,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 127.08097900000575,
+                "engineMs": 127.05785399999877,
+                "sourceMs": 107.59709499993187,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 125.73166400000628,
+                "engineMs": 125.65942500000529,
+                "sourceMs": 106.12036700033059,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 138.29478299999028,
+                "engineMs": 138.27043699999922,
+                "sourceMs": 117.7715610000887,
+                "returned": 1,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "missing unique key",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE id=100001",
+          "cardinality": 0,
+          "indexed": {
+            "wallMedianMs": 0.29174000000057276,
+            "wallP95Ms": 0.5942059999943012,
+            "wallMinMs": 0.1290549999976065,
+            "wallMaxMs": 0.5942059999943012,
+            "engineMedianMs": 0.2235779999900842,
+            "sourceMedianMs": 0.11576499999500811,
+            "samples": [
+              {
+                "wallMs": 0.29174000000057276,
+                "engineMs": 0.2235779999900842,
+                "sourceMs": 0.11576499999500811,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.39431499999773223,
+                "engineMs": 0.3249999999970896,
+                "sourceMs": 0.1373569999996107,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.13643600000068545,
+                "engineMs": 0.11202899999625515,
+                "sourceMs": 0.065718999991077,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.37705899999127723,
+                "engineMs": 0.307624000008218,
+                "sourceMs": 0.13277999999991152,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.1449880000000121,
+                "engineMs": 0.12337699999625329,
+                "sourceMs": 0.07371100000455044,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.3481249999895226,
+                "engineMs": 0.2603219999873545,
+                "sourceMs": 0.14255499999853782,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.23206999999820255,
+                "engineMs": 0.15377200000511948,
+                "sourceMs": 0.107531999994535,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.5942059999943012,
+                "engineMs": 0.4492869999958202,
+                "sourceMs": 0.12655100000847597,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.1290549999976065,
+                "engineMs": 0.10555900000326801,
+                "sourceMs": 0.06402700000035111,
+                "returned": 0,
+                "sourceRowsOut": 0,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_id",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 0,
+                  "planning": {
+                    "reason": "unique-index",
+                    "detail": "Indeks UNIQUE dikekalkan.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 127.64767999999458,
+            "wallP95Ms": 128.6109240000078,
+            "wallMinMs": 126.51261800000793,
+            "wallMaxMs": 128.6109240000078,
+            "engineMedianMs": 127.57263800001238,
+            "sourceMedianMs": 107.69028899837576,
+            "samples": [
+              {
+                "wallMs": 128.3726650000026,
+                "engineMs": 128.3488389999984,
+                "sourceMs": 108.5421109952149,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 127.3371419999894,
+                "engineMs": 127.24424200000067,
+                "sourceMs": 107.69028899837576,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 127.82606999999552,
+                "engineMs": 127.80474799999502,
+                "sourceMs": 107.86224000193761,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 127.64767999999458,
+                "engineMs": 127.57263800001238,
+                "sourceMs": 107.56892899812374,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 128.6109240000078,
+                "engineMs": 128.58930099999998,
+                "sourceMs": 108.5488269951602,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 128.12462000000232,
+                "engineMs": 128.0490359999967,
+                "sourceMs": 108.20317799849727,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 126.51261800000793,
+                "engineMs": 126.4874809999892,
+                "sourceMs": 106.92727500066394,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 126.76580100000137,
+                "engineMs": 126.69068799998786,
+                "sourceMs": 107.17781800102966,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 127.5933090000035,
+                "engineMs": 127.57123600000341,
+                "sourceMs": 107.25509199785301,
+                "returned": 0,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "four non-unique matches",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE small_key=12500 ORDER BY id",
+          "cardinality": 4,
+          "indexed": {
+            "wallMedianMs": 0.34924599999794737,
+            "wallP95Ms": 0.41237200000614394,
+            "wallMinMs": 0.15587499999674037,
+            "wallMaxMs": 0.41237200000614394,
+            "engineMedianMs": 0.2730020000017248,
+            "sourceMedianMs": 0.14074299999629147,
+            "samples": [
+              {
+                "wallMs": 0.35160999999789055,
+                "engineMs": 0.2763169999961974,
+                "sourceMs": 0.14498900002217852,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.36691399999835994,
+                "engineMs": 0.29257100001268554,
+                "sourceMs": 0.1450289999920642,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.20129299999098293,
+                "engineMs": 0.1782590000075288,
+                "sourceMs": 0.08725200002663769,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.41237200000614394,
+                "engineMs": 0.3388709999999264,
+                "sourceMs": 0.20353699999395758,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.15587499999674037,
+                "engineMs": 0.132740000000922,
+                "sourceMs": 0.08200399999623187,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.34924599999794737,
+                "engineMs": 0.2730020000017248,
+                "sourceMs": 0.14074299999629147,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.2512690000003204,
+                "engineMs": 0.23083800000313204,
+                "sourceMs": 0.09563499999057967,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.35141099999600556,
+                "engineMs": 0.2766470000060508,
+                "sourceMs": 0.14671100000850856,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 0.20077300000411924,
+                "engineMs": 0.1800820000062231,
+                "sourceMs": 0.08856300002662465,
+                "returned": 4,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_small",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 4,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 132.01193600000988,
+            "wallP95Ms": 166.58690899999056,
+            "wallMinMs": 130.1443189999991,
+            "wallMaxMs": 166.58690899999056,
+            "engineMedianMs": 131.98656800000754,
+            "sourceMedianMs": 111.17956599895842,
+            "samples": [
+              {
+                "wallMs": 136.4582720000035,
+                "engineMs": 136.43208199999935,
+                "sourceMs": 115.74353599912138,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 132.632110999999,
+                "engineMs": 132.55379299999913,
+                "sourceMs": 111.28170699666953,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 132.00209099998756,
+                "engineMs": 131.97907600000326,
+                "sourceMs": 111.078970998773,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 130.7815399999963,
+                "engineMs": 130.70792999998957,
+                "sourceMs": 110.2103099970991,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 132.09789499999897,
+                "engineMs": 132.07615200000873,
+                "sourceMs": 111.17956599895842,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 166.58690899999056,
+                "engineMs": 166.4915539999929,
+                "sourceMs": 145.6119159986556,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 132.01193600000988,
+                "engineMs": 131.98656800000754,
+                "sourceMs": 111.30055700254161,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 130.1443189999991,
+                "engineMs": 130.06774399999995,
+                "sourceMs": 109.62203799984127,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 130.8446249999979,
+                "engineMs": 130.802131000004,
+                "sourceMs": 110.57751699662185,
+                "returned": 4,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "ten-percent matches",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE broad_key=3 ORDER BY id",
+          "cardinality": 10000,
+          "indexed": {
+            "wallMedianMs": 50.020501000006334,
+            "wallP95Ms": 57.11179799999809,
+            "wallMinMs": 46.96521199999552,
+            "wallMaxMs": 57.11179799999809,
+            "engineMedianMs": 49.901851999995415,
+            "sourceMedianMs": 34.91760900054942,
+            "samples": [
+              {
+                "wallMs": 50.381775999994716,
+                "engineMs": 50.303696999995736,
+                "sourceMs": 33.75890799952322,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 49.10814399999799,
+                "engineMs": 49.02145400000154,
+                "sourceMs": 34.576582000474446,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 50.020501000006334,
+                "engineMs": 49.901851999995415,
+                "sourceMs": 34.91760900054942,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 49.792296999992686,
+                "engineMs": 49.70956200000364,
+                "sourceMs": 33.82122000119125,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 46.96521199999552,
+                "engineMs": 46.894585000001825,
+                "sourceMs": 31.965018999646418,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 49.04812300000049,
+                "engineMs": 48.960422000003746,
+                "sourceMs": 35.18096899910597,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 51.2109260000143,
+                "engineMs": 51.139216999989,
+                "sourceMs": 38.66928599988751,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 50.34913499999675,
+                "engineMs": 50.11852699999872,
+                "sourceMs": 35.560487000257126,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              },
+              {
+                "wallMs": 57.11179799999809,
+                "engineMs": 57.041201,
+                "sourceMs": 41.38386999984505,
+                "returned": 10000,
+                "sourceRowsOut": 10000,
+                "access": {
+                  "kind": "index-equality",
+                  "table": "lookup_rows",
+                  "index": "ix_broad",
+                  "lookupCalls": 1,
+                  "matchedRowIds": 10000,
+                  "planning": {
+                    "reason": "retain-query-shape",
+                    "detail": "Indeks dikekalkan: bentuk pertanyaan di luar heuristik LIMIT 1.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 0
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 150.85906499999692,
+            "wallP95Ms": 157.8749370000005,
+            "wallMinMs": 148.94625000000815,
+            "wallMaxMs": 157.8749370000005,
+            "engineMedianMs": 150.78559400000086,
+            "sourceMedianMs": 116.4910760018829,
+            "samples": [
+              {
+                "wallMs": 149.20183499999985,
+                "engineMs": 149.12979700000142,
+                "sourceMs": 115.2726140019222,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 151.44864299999608,
+                "engineMs": 151.3649480000022,
+                "sourceMs": 117.9975929994689,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 156.93781899999885,
+                "engineMs": 156.85153899999568,
+                "sourceMs": 116.4910760018829,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 148.94625000000815,
+                "engineMs": 148.86222300000372,
+                "sourceMs": 115.0170160005946,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 150.85906499999692,
+                "engineMs": 150.78559400000086,
+                "sourceMs": 118.02670700007002,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 149.04760700000043,
+                "engineMs": 148.9652039999928,
+                "sourceMs": 115.7359019988653,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 150.71569799999997,
+                "engineMs": 150.63895199999388,
+                "sourceMs": 117.28894900130399,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 153.32905099999334,
+                "engineMs": 153.2377630000119,
+                "sourceMs": 114.91758699901402,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 157.8749370000005,
+                "engineMs": 157.77614899999753,
+                "sourceMs": 121.59731899722829,
+                "returned": 10000,
+                "sourceRowsOut": 100000,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "ten-percent key with LIMIT 1",
+          "sql": "SELECT id,small_key,payload FROM lookup_rows WHERE broad_key=3 LIMIT 1",
+          "cardinality": 1,
+          "indexed": {
+            "wallMedianMs": 0.057245999996666797,
+            "wallP95Ms": 0.17391200001293328,
+            "wallMinMs": 0.045078000010107644,
+            "wallMaxMs": 0.17391200001293328,
+            "engineMedianMs": 0.04787199999555014,
+            "sourceMedianMs": 0.005648999998811632,
+            "samples": [
+              {
+                "wallMs": 0.04763200000161305,
+                "engineMs": 0.03590399998938665,
+                "sourceMs": 0.0052180000056978315,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.17391200001293328,
+                "engineMs": 0.15649600001052022,
+                "sourceMs": 0.0076000000117346644,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.08765200000198092,
+                "engineMs": 0.07037700001092162,
+                "sourceMs": 0.005728000003728084,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.04523799999151379,
+                "engineMs": 0.034901999999419786,
+                "sourceMs": 0.005275999996229075,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.06229400000302121,
+                "engineMs": 0.05261899999459274,
+                "sourceMs": 0.005837000004248694,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.09890000001178123,
+                "engineMs": 0.08976599999004975,
+                "sourceMs": 0.008313999976962805,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.052288999999291264,
+                "engineMs": 0.036554999998770654,
+                "sourceMs": 0.004956999997375533,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.057245999996666797,
+                "engineMs": 0.04787199999555014,
+                "sourceMs": 0.005648999998811632,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              },
+              {
+                "wallMs": 0.045078000010107644,
+                "engineMs": 0.033791000008932315,
+                "sourceMs": 0.004936000012094155,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "bounded-prefix-match",
+                  "planning": {
+                    "reason": "prefix-match",
+                    "detail": "Imbasan dipilih: padanan disahkan dalam 4 baris awal.",
+                    "tableRows": 100000,
+                    "prefixRowsRead": 4,
+                    "scanRowsUpperBound": 4
+                  }
+                }
+              }
+            ]
+          },
+          "reference": {
+            "wallMedianMs": 0.04288400000950787,
+            "wallP95Ms": 0.05621499998960644,
+            "wallMinMs": 0.03442199999699369,
+            "wallMaxMs": 0.05621499998960644,
+            "engineMedianMs": 0.029404999993857928,
+            "sourceMedianMs": 0.005206999980146065,
+            "samples": [
+              {
+                "wallMs": 0.03455300000496209,
+                "engineMs": 0.025018000000272878,
+                "sourceMs": 0.004807999997865409,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.05404199998883996,
+                "engineMs": 0.044977999990805984,
+                "sourceMs": 0.005206999980146065,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.04288400000950787,
+                "engineMs": 0.029404999993857928,
+                "sourceMs": 0.005268999986583367,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.051918999990448356,
+                "engineMs": 0.04240399999252986,
+                "sourceMs": 0.00536999998439569,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.03828799999610055,
+                "engineMs": 0.026830000002519228,
+                "sourceMs": 0.004688999993959442,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.03442199999699369,
+                "engineMs": 0.02600900000834372,
+                "sourceMs": 0.004916999998386018,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.05621499998960644,
+                "engineMs": 0.04640000000654254,
+                "sourceMs": 0.0053490000136662275,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.036184999989927746,
+                "engineMs": 0.025378000005730428,
+                "sourceMs": 0.005019000003812835,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              },
+              {
+                "wallMs": 0.05619499999738764,
+                "engineMs": 0.04698100000678096,
+                "sourceMs": 0.02760100000887178,
+                "returned": 1,
+                "sourceRowsOut": 4,
+                "access": {
+                  "kind": "table-scan",
+                  "table": "lookup_rows",
+                  "reason": "forced"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

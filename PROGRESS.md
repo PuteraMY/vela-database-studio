@@ -138,3 +138,12 @@ General optimizer/index access, P2/P3 behavior, six-lesson completeness, indexed
 - Resume on 2026-11-13: preserved the passing 511-test core log/build and 62-test production-browser log from 2026-11-12. Latest source/test/tool modification precedes both logs; no application/config changes followed. No expensive local suite was rerun.
 - Pending checks completed: curated 100/100; fuzz 5000/5000 (seed 355866); internal 10k/100k read benchmarks and existing SQL benchmark. At 100k rows, exact lookup plus four-row resolution median 0.072104 ms and 40-row bounded traversal 0.115886 ms. Full methodology/hardware/limits: BENCHMARK.md.
 - Compact source-hashed evidence: `evidence/p1b2a-verification.json`, `p1b2a-verify.log` and both benchmark JSON files. Full logs remain in `artifacts/p1b2a-*`. Publication/remote CI status is reported in the stacked PR after it actually executes, not inferred from local passes.
+
+## Phase 2 premium UI, glass and interactive motion
+
+- Created `feat/vela-phase2-premium-ui-motion` from the verified, unmerged Phase 1 commit `85b39297e2f026299529a61079d0910cac70d03b`; the Phase 2 draft PR targets `feat/vela-phase1-frontend-stabilization`.
+- Added a future-labeled, non-operational AI Assistant panel; selected glass overlays with a solid fallback and off switch; pointer-driven parallax and lighting confined to that panel; reduced-motion and disable-effects controls; accessible keyboard focus/escape behavior; and responsive target sizing.
+- Fixed the mobile font-loading CLS by setting stable 18 px caption heading and count line heights. Five alternating Chromium profile pairs show startup/workload CLS changing from 0.02195 to 0.00383 at 390 px.
+- Final local gates passed: skills/typecheck/lint/build and 722 unit tests, 94 development browser tests, 94 production browser tests, 100 curated SQLite comparisons, 5,000 fuzz cases, and zero npm audit findings. No dependency manifests, lockfiles, SQL engine, or Worker code changed.
+- Captured actual desktop/tablet/mobile, Assistant/glass, Results Grid, Inspector and command palette screenshots plus a WebM parallax recording under `evidence/phase2/`. Full measurement methods and results are in that folder's README.
+- The approved mockup was not available in the repository or supplied links; established VELA teal styling was retained. Browser evidence is Chromium/Linux only; manual screen-reader, real-device, Safari/Firefox, and field Core Web Vitals remain outstanding. No Phase 3 integration, merge or deployment was performed.
