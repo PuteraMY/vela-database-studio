@@ -58,6 +58,17 @@ test("runs SQL through worker and displays typed values and NULL", async ({
   ).toContainText("2.5");
   await expect(page.locator(".null-value")).toHaveText("NULL");
 });
+test("results row-number header exposes column semantics to assistive technology", async ({
+  page,
+}) => {
+  await run(page, "SELECT id FROM pelajar LIMIT 1;");
+  await showResults(page);
+  const header = page
+    .getByRole("region", { name: "Jadual hasil boleh ditatal" })
+    .getByRole("columnheader", { name: "Nombor baris" });
+  await expect(header).toHaveAttribute("scope", "col");
+  await expect(header).toHaveText("#");
+});
 test("statement selection survives non-tabular output and resets grid sorting and scroll", async ({
   page,
 }) => {
