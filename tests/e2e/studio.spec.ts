@@ -58,6 +58,62 @@ test("runs SQL through worker and displays typed values and NULL", async ({
   ).toContainText("2.5");
   await expect(page.locator(".null-value")).toHaveText("NULL");
 });
+test("statement selection survives non-tabular output and resets grid sorting and scroll", async ({
+  page,
+}) => {
+  await run(
+    page,
+    "SELECT id FROM pelajar; CREATE TABLE uji_pilihan (id INTEGER); SELECT id FROM pelajar;",
+  );
+  await showResults(page);
+  const picker = page.getByRole("combobox", { name: "Pernyataan hasil" });
+  const grid = page.getByRole("region", { name: "Jadual hasil boleh ditatal" });
+  const header = grid.getByRole("columnheader", { name: "id", exact: true });
+  await expect(picker).toHaveValue("2");
+  await header.getByRole("button").press("Enter");
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+  await grid.press("PageDown");
+  await expect
+    .poll(() => grid.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(0);
+  await picker.selectOption("0");
+  await expect(header).not.toHaveAttribute("aria-sort");
+  await expect
+    .poll(() => grid.evaluate((element) => element.scrollTop))
+    .toBe(0);
+  await picker.selectOption("1");
+  await expect(
+    page.getByRole("heading", { name: "Pernyataan selesai" }),
+  ).toBeVisible();
+  await picker.selectOption("2");
+  await expect(grid).toBeVisible();
+});
+test("schema filtering preserves disclosures and preview focuses the editor", async ({
+  page,
+}) => {
+  if ((page.viewportSize()?.width ?? 1440) < 768) {
+    await page
+      .getByRole("navigation", { name: "Panel studio" })
+      .getByRole("button", { name: "Skema", exact: true })
+      .click();
+  }
+  const schema = page.getByRole("complementary", { name: "Penjelajah skema" });
+  const search = schema.getByRole("textbox", { name: "Cari jadual" });
+  await search.fill(" PENDAFTARAN ");
+  const table = schema.locator("details:visible");
+  await expect(table).toHaveCount(1);
+  await table.locator("summary").press("Enter");
+  await expect(table).not.toHaveAttribute("open");
+  await search.fill("tiada_jadual_ini");
+  await expect(schema.getByText("Tiada jadual sepadan.")).toBeVisible();
+  await search.fill("pendaftaran");
+  await expect(table).not.toHaveAttribute("open");
+  await table.locator("summary").press("Enter");
+  await table.getByRole("button", { name: "Buka pertanyaan" }).press("Enter");
+  const sql = page.getByRole("textbox", { name: "Editor SQL", exact: true });
+  await expect(sql).toBeFocused();
+  await expect(sql).toHaveText("SELECT * FROM pendaftaran LIMIT 100;");
+});
 test("keyboard shortcut runs a query", async ({ page }) => {
   await editor(page, "SELECT 42 AS jawapan;");
   await page.keyboard.press("Control+Enter");
@@ -483,4 +539,136 @@ test("production headers are applied when testing the built app", async ({
     );
     expect(response.headers()["x-content-type-options"]).toBe("nosniff");
   }
+});
+test("wide results can be scrolled from a keyboard Tab stop", async ({
+  page,
+}) => {
+  const columns = Array.from({ length: 20 }, (_, i) => `${i} AS lajur_${i}`);
+  await run(page, `SELECT ${columns.join(", ")};`);
+  await showResults(page);
+  const grid = page.getByRole("region", { name: "Jadual hasil boleh ditatal" });
+  await expect(
+    grid.getByRole("table", { name: "Hasil pertanyaan" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Eksport JSON", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(grid).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => grid.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  await page.keyboard.press("Tab");
+  await expect(grid.getByRole("button", { name: /^lajur_0/ })).toBeFocused();
+});
+test("selected statement owns the trace, replay and displayed row order", async ({
+  page,
+}) => {
+  await run(
+    page,
+    "SELECT id FROM pelajar ORDER BY id DESC LIMIT 4; SELECT 42 AS jawapan;",
+  );
+  await showResults(page);
+  const picker = page.getByRole("combobox", { name: "Pernyataan hasil" });
+  await picker.selectOption("0");
+  const cells = page.locator(".data-table tbody tr td:nth-child(2)");
+  await expect(cells).toHaveText(["120", "119", "118", "117"]);
+  const header = page.getByRole("columnheader", { name: "id", exact: true });
+  await header.getByRole("button").press("Enter");
+  await expect(cells).toHaveText(["117", "118", "119", "120"]);
+  await header.getByRole("button").press("Enter");
+  await expect(header).toHaveAttribute("aria-sort", "descending");
+  await showPlan(page);
+  const graph = page.getByRole("group", { name: /Pelan pelaksanaan:/ });
+  await expect(graph).toHaveAttribute("aria-label", /Imbasan jadual/);
+  await graph.getByRole("button").last().press("Enter");
+  await page.getByRole("button", { name: "Langkah pelan" }).click();
+  await expect(page.locator(".operator-detail")).toContainText(
+    "Imbasan jadual",
+  );
+  await page.getByRole("button", { name: "Main semula pelan" }).click();
+  await showResults(page);
+  await picker.selectOption("1");
+  await showPlan(page);
+  await expect(graph).not.toHaveAttribute("aria-label", /Imbasan jadual/);
+  await expect(page.locator(".replay-controls")).toContainText("0 /");
+  await expect(
+    page.getByRole("button", { name: "Main semula pelan" }),
+  ).toBeVisible();
+  await run(page, "SELECT 8 AS baharu;");
+  await showResults(page);
+  await expect(picker).toHaveCount(0);
+  await expect(
+    page.getByRole("columnheader", { name: "baharu", exact: true }),
+  ).toBeVisible();
+});
+
+test("schema shortcut and directional keys follow visible disclosures", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Jalankan pertanyaan" }).focus();
+  await page.keyboard.press("/");
+  const search = page.getByRole("textbox", { name: "Cari jadual" });
+  await expect(search).toBeFocused();
+  await search.fill("  P  ");
+  await search.press("Tab");
+  const summaries = page.locator(
+    ".schema-tables details:not([hidden]) summary",
+  );
+  await expect(summaries.first()).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(summaries.last()).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(summaries.last().locator("..")).not.toHaveAttribute("open");
+  await page.keyboard.press("ArrowRight");
+  await expect(summaries.last().locator("..")).toHaveAttribute("open");
+  await page.keyboard.press("ArrowUp");
+  await expect(summaries.nth((await summaries.count()) - 2)).toBeFocused();
+});
+
+test("virtual window stays aligned after switching tabs and changing density", async ({
+  page,
+}) => {
+  await run(page, "SELECT id FROM pelajar ORDER BY id;");
+  await showResults(page);
+  const grid = page.getByRole("region", { name: "Jadual hasil boleh ditatal" });
+  await grid.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(grid.getByRole("row").last()).toContainText("120");
+  await page.getByRole("tab", { name: "Mesej" }).click();
+  await page.getByRole("tab", { name: /Hasil/ }).click();
+  await expect(grid.locator("tbody tr[aria-rowindex]").first()).toHaveAttribute(
+    "aria-rowindex",
+    "2",
+  );
+  await palette(page, "Tukar kepadatan paparan");
+  await grid.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(grid.getByRole("row").last()).toContainText("120");
+  const gridBox = await grid.boundingBox();
+  const lastBox = await grid.getByRole("row").last().boundingBox();
+  expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(
+    gridBox!.y + gridBox!.height + 1,
+  );
+});
+
+test("new SQL from the palette focuses CodeMirror and permits keyboard exit", async ({
+  page,
+}) => {
+  await showResults(page);
+  await palette(page, "Pertanyaan baharu");
+  const sql = page.getByRole("textbox", { name: "Editor SQL", exact: true });
+  await expect(sql).toBeFocused();
+  await expect(sql).toContainText("SELECT");
+  await page.keyboard.type("1 / 1 AS nilai;");
+  await expect(sql).toContainText("SELECT 1 / 1 AS nilai;");
+  await sql.press("Escape");
+  await page.keyboard.press("Tab");
+  const nextControl =
+    (page.viewportSize()?.width ?? 1440) < 768
+      ? page
+          .getByRole("navigation", { name: "Panel studio" })
+          .getByRole("button", { name: "Editor", exact: true })
+      : page.getByRole("tab", { name: /^Hasil/ });
+  await expect(nextControl).toBeFocused();
 });

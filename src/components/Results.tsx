@@ -1,6 +1,6 @@
 import { resultCsv } from "../lib/export";
 import { navigateTabs } from "./keyboard";
-import { useMemo, useRef, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useLayoutEffect } from "react";
 import { useStudio } from "../state/studio";
 import { compare } from "../engine/expression";
 import type { QueryResult } from "../engine/types";
@@ -33,25 +33,52 @@ export function Results({
     busy = useStudio((s) => s.busy),
     comparison = useStudio((s) => s.comparison),
     compareEnabled = useStudio((s) => s.compare);
-  const [tab, setTab] = useState<"hasil" | "mesej" | "banding">("hasil"),
-    [resultIndex, setResultIndex] = useState(-1);
-  const result =
-    results[
-      resultIndex < 0
-        ? results.length - 1
-        : Math.min(resultIndex, results.length - 1)
-    ];
-  const [sort, setSort] = useState<{ column: number; desc: boolean } | null>(
-      null,
-    ),
+  const [tab, setTab] = useState<"hasil" | "mesej" | "banding">("hasil");
+  const resultIndex = useStudio((s) => s.resultIndex);
+  const result = results[resultIndex];
+  const [selection, setSort] = useState<{
+      result: QueryResult;
+      column: number;
+      desc: boolean;
+    } | null>(null),
     [scrollTop, setScrollTop] = useState(0);
+  const sort = selection?.result === result ? selection : null;
+  const [viewportHeight, setViewportHeight] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    setSort(null);
+  function resetScroll() {
     setScrollTop(0);
-    setResultIndex(-1);
-    if (scroller.current) scroller.current.scrollTop = 0;
-  }, [results]);
+    scroller.current?.scrollTo(0, 0);
+  }
+  const statementPicker = results.length > 1 && (
+    <select
+      aria-label="Pernyataan hasil"
+      value={resultIndex}
+      onChange={(event) => {
+        useStudio.getState().selectResult(Number(event.target.value));
+        setSort(null);
+      }}
+    >
+      {results.map((_, i) => (
+        <option key={i} value={i}>
+          Pernyataan {i + 1}
+        </option>
+      ))}
+    </select>
+  );
+  useLayoutEffect(() => setSort(null), [result]);
+  const gridVisible =
+    tab === "hasil" && !busy && !error && !!result?.columns.length;
+  useLayoutEffect(() => {
+    const grid = scroller.current;
+    if (!grid || !gridVisible) return;
+    grid.scrollTo(0, 0);
+    setScrollTop(0);
+    const measure = () => setViewportHeight(grid.clientHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [gridVisible, result]);
   const rows = useMemo(() => {
     if (!result) return [];
     if (!sort) return result.rows;
@@ -60,8 +87,13 @@ export function Results({
     );
   }, [result, sort]);
   const height = dense ? 32 : 42,
-    start = Math.max(0, Math.floor(scrollTop / height) - 5),
-    end = Math.min(rows.length, start + 45);
+    visibleRows = Math.ceil(viewportHeight / height) + 1,
+    first = Math.min(
+      Math.floor(scrollTop / height),
+      Math.max(0, rows.length - visibleRows),
+    ),
+    start = Math.max(0, first - 5),
+    end = Math.min(rows.length, first + visibleRows + 5);
   const copy = async () => {
     if (!result) return;
     try {
@@ -136,6 +168,9 @@ export function Results({
           </button>
         </div>
       </div>
+      {!busy && !error && tab === "hasil" && statementPicker && (
+        <div className="result-statement">{statementPicker}</div>
+      )}
       {error ? (
         <div className="error-state" role="alert">
           <Icon name="terminal" size={24} />
@@ -148,8 +183,8 @@ export function Results({
       ) : busy ? (
         <div className="panel-empty" role="status">
           <span className="loading-ring" />
-          <h3>Enjin sedang bekerja</h3>
-          <p>Pertanyaan dijalankan dalam Web Worker.</p>
+          <h3>Pertanyaan sedang dijalankan</h3>
+          <p>Hasil akan dipaparkan selepas pelaksanaan selesai.</p>
         </div>
       ) : tab === "mesej" ? (
         <div className="message-list">
@@ -270,22 +305,13 @@ export function Results({
               <Icon name="clock" size={13} />
               {result.ms.toFixed(2)} ms
             </span>
-            {results.length > 1 && (
-              <select
-                aria-label="Pernyataan hasil"
-                value={resultIndex < 0 ? results.length - 1 : resultIndex}
-                onChange={(e) => setResultIndex(Number(e.target.value))}
-              >
-                {results.map((_, i) => (
-                  <option key={i} value={i}>
-                    Pernyataan {i + 1}
-                  </option>
-                ))}
-              </select>
-            )}
           </div>
           <div
+            key={resultIndex}
             className="table-scroll"
+            role="region"
+            aria-label="Jadual hasil boleh ditatal"
+            tabIndex={0}
             ref={scroller}
             onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
           >
@@ -298,19 +324,30 @@ export function Results({
                 <tr>
                   <th className="row-number">#</th>
                   {result.columns.map((name, i) => (
-                    <th key={`${name}-${i}`}>
+                    <th
+                      key={`${name}-${i}`}
+                      scope="col"
+                      aria-sort={
+                        sort?.column === i
+                          ? sort.desc
+                            ? "descending"
+                            : "ascending"
+                          : undefined
+                      }
+                    >
                       <button
                         onClick={() => {
                           setSort({
+                            result,
                             column: i,
                             desc: sort?.column === i ? !sort.desc : false,
                           });
-                          setScrollTop(0);
-                          if (scroller.current) scroller.current.scrollTop = 0;
+                          resetScroll();
                         }}
                       >
                         <span>{name}</span>
                         <span
+                          aria-hidden="true"
                           className={
                             sort?.column === i ? "sort-active" : "sort-icon"
                           }

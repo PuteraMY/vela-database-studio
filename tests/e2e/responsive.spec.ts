@@ -36,6 +36,27 @@ for (const width of [360, 768, 1100, 1440])
       await expect(
         page.getByRole("complementary", { name: "Penjelajah skema" }),
       ).toBeVisible();
+      const filter = page.getByRole("textbox", { name: "Cari jadual" });
+      await expect(filter).toBeFocused();
+      await filter.fill(" PENDAFTARAN ");
+      await expect(
+        page.getByRole("status", { name: "1 jadual sepadan" }),
+      ).toBeVisible();
+      await filter.press("Escape");
+      await expect(
+        page.getByRole("button", { name: "Buka skema" }),
+      ).toBeFocused();
+      await page.getByRole("button", { name: "Buka skema" }).click();
+      await page
+        .getByRole("button", { name: "Jana data", exact: true })
+        .press("Tab");
+      await expect(
+        page.getByRole("button", { name: "Pertanyaan baharu", exact: true }),
+      ).toBeFocused();
+      await expect(
+        page.getByRole("button", { name: "Buka skema" }),
+      ).toHaveAttribute("aria-expanded", "false");
+      await page.getByRole("button", { name: "Buka skema" }).click();
       await page.getByRole("button", { name: "Tutup skema" }).click();
       await expect(
         page.getByRole("complementary", { name: "Penjelajah skema" }),

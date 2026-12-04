@@ -33,7 +33,7 @@ const colors = HighlightStyle.define([
   { tag: tags.function(tags.variableName), color: "#89B8FF" },
   { tag: tags.operator, color: "#AAB9CF" },
 ]);
-export function Editor() {
+export function Editor({ focusRequest }: { focusRequest: number }) {
   const host = useRef<HTMLDivElement>(null),
     view = useRef<EditorView | null>(null),
     language = useRef(new Compartment());
@@ -54,6 +54,12 @@ export function Editor() {
           highlightActiveLineGutter(),
           indentOnInput(),
           bracketMatching(),
+          // Keep Escape then Tab available even when completion consumes Escape.
+          EditorView.domEventObservers({
+            keydown(event, view) {
+              if (event.key === "Escape") view.setTabFocusMode(2000);
+            },
+          }),
           autocompletion(),
           language.current.of(sql({ dialect: SQLite })),
           syntaxHighlighting(colors),
@@ -65,6 +71,8 @@ export function Editor() {
           ]),
           EditorView.contentAttributes.of({
             "aria-label": "Editor SQL",
+            "aria-description":
+              "Tekan Escape kemudian Tab untuk keluar dari editor.",
             spellcheck: "false",
           }),
           EditorView.updateListener.of((update) => {
@@ -80,14 +88,14 @@ export function Editor() {
             },
             ".cm-scroller": {
               fontFamily: '"JetBrains Mono", monospace',
-              lineHeight: "1.85",
+              lineHeight: "1.75",
               overflow: "auto",
             },
             ".cm-content": { padding: "20px 0" },
             ".cm-gutters": {
               backgroundColor: "transparent",
               border: "none",
-              color: "#606F86",
+              color: "#8795AB",
               paddingRight: "12px",
               minWidth: "42px",
             },
@@ -130,6 +138,15 @@ export function Editor() {
         changes: { from: 0, to: editor.state.doc.length, insert: value },
       });
   }, [value]);
+  useEffect(() => {
+    const editor = view.current;
+    if (!focusRequest || !editor) return;
+    editor.dispatch({
+      selection: { anchor: editor.state.doc.length },
+      scrollIntoView: true,
+    });
+    editor.focus();
+  }, [focusRequest]);
   useEffect(() => {
     view.current?.dispatch({
       effects: language.current.reconfigure(
