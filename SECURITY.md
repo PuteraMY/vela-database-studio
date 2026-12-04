@@ -6,7 +6,7 @@ Review date: 2026-11-12. Scope: this local browser-only VELA repository and its 
 
 SQL and CSV are untrusted input. The main page sends typed requests to its own Worker. The handwritten engine evaluates an AST; it never uses eval or Function. React renders all SQL, cell values and error messages as text. SQLite runs only in its separate comparison instance. Database state is session memory; snippets use same-origin IndexedDB. Exported files leave the application and may be opened in spreadsheet software.
 
-There are no accounts, credentials, server routes, RLS policies, webhooks or external database connections. Server authentication/authorization, CSRF and SSRF checks therefore do not apply to this architecture. No backend was added to make those checklists appear complete.
+The standalone static studio has no accounts, server routes or external database connections. The optional Phase 3 Assistant adds the local trust boundary described below.
 
 ## Findings and remediation
 
@@ -28,3 +28,11 @@ The CSP allows same-origin scripts/assets and `wasm-unsafe-eval` for SQLite WASM
 - Very large SQL inputs, Cartesian joins, result arrays and CSVs can still exhaust browser memory or occupy the Worker. There is no sandbox escape, multi-user security boundary or general query resource governor claimed. Reloading loses session data by design in P0.
 - IndexedDB snippets are accessible to scripts on the same origin. They are not encrypted storage for secrets.
 - Audit results are point-in-time registry findings, not proof that all vulnerabilities are absent.
+
+## Phase 3 single-user inference boundary
+
+A browser connects to the studio gateway on the same loopback origin. The gateway checks the socket address, Host, custom client header, POST Origin and JSON content type. It sends inference requests only to the fixed loopback model service with a file-backed bearer key and redirects disabled. The operating system account is the access boundary. Users running untrusted local processes, public sites and multiuser servers need a different authentication design.
+
+The gateway validates allowed context fields, rejects common credential formats, limits bytes and generation size, and enforces a single active request, rate ceiling and deadline. Disconnecting the client cancels generation. Content is excluded from gateway logs. Free text can still contain sensitive material outside the known patterns. The browser displays the exact message and chosen context before every send. Inference is opt-in.
+
+The model has no SQL execution tool. The browser renders its answer as text. SQL requires explicit review against a detached, empty schema, approval to replace editor contents, and a separate Run action. A suggested mutation also requires confirmation at execution. Untrusted content can influence advice despite prompt boundaries. The live evaluation observed this failure and a hallucinated table. Independent security review and broader quality evaluation remain open before any production hosting. [Runtime contract](ASSISTANT.md) · [Test evidence](evidence/phase3/README.md)

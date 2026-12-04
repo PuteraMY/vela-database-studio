@@ -17,6 +17,8 @@ Open http://localhost:5173. The initial Sekolah dataset and query run automatica
 
 No backend, account, API key, or remote database is required. All runtime fonts and SQLite comparison WASM are bundled locally. The built site works without third-party requests after it is served; an offline service worker/installable PWA is not implemented.
 
+The optional SQL Assistant runs real inference through a local llama.cpp gateway. Setup, consent controls, SQL review and measured model limitations are documented in the [Assistant guide](ASSISTANT.md) and [live evaluation](evidence/phase3/README.md).
+
 ## Verify
 
 ```sh

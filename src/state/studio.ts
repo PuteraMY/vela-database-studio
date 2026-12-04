@@ -1,3 +1,4 @@
+import { schemaKey } from "../assistant/context";
 import { create } from "zustand";
 import { examples, type Dataset } from "../engine/datasets";
 import type { QueryResult, SchemaTable } from "../engine/types";
@@ -52,6 +53,8 @@ interface Studio {
   comparison?: Comparison;
   metrics: Metric[];
   ready: boolean;
+  suggestion?: { sql: string; stamp: string; mutation: boolean };
+  insertSuggestion: (sql: string, stamp: string, mutation: boolean) => void;
   setSql: (sql: string) => void;
   setCompare: (compare: boolean) => void;
   run: (sql?: string) => Promise<void>;
@@ -71,10 +74,29 @@ export const useStudio = create<Studio>((set, get) => ({
   compare: false,
   metrics: [],
   ready: false,
+  insertSuggestion: (sql, stamp, mutation) =>
+    set({ sql, suggestion: { sql, stamp, mutation }, error: undefined }),
   setSql: (sql) => set({ sql, error: undefined }),
   setCompare: (compare) => set({ compare, comparison: undefined }),
   run: async (sql = get().sql) => {
     if (get().busy) return;
+    const guard = get().suggestion;
+    if (guard) {
+      if (guard.stamp !== schemaKey(get()) && guard.sql === sql) {
+        set({
+          error: {
+            message: "Skema berubah. Semak cadangan baharu atau sunting SQL.",
+            offset: 0,
+          },
+        });
+        return;
+      }
+      if (
+        (guard.mutation || guard.sql !== sql) &&
+        !window.confirm("Jalankan SQL yang boleh mengubah data atau skema?")
+      )
+        return;
+    }
     set({ busy: true, error: undefined, comparison: undefined });
     try {
       const r = await send({ type: "run", sql, compare: get().compare });
@@ -120,6 +142,7 @@ export const useStudio = create<Studio>((set, get) => ({
       const r = await send({ type: "load", dataset });
       set({
         dataset,
+        suggestion: undefined,
         sql: examples[dataset],
         schema: r.schema,
         error: r.error,
@@ -144,7 +167,10 @@ export const useStudio = create<Studio>((set, get) => ({
       const r = await send({ type: "import", csv });
       set({ schema: r.schema, error: r.error });
       if (!r.error)
-        set({ sql: `SELECT * FROM ${r.schema.at(-1)?.name} LIMIT 100;` });
+        set({
+          sql: `SELECT * FROM ${r.schema.at(-1)?.name} LIMIT 100;`,
+          suggestion: undefined,
+        });
     } catch (e) {
       set({
         error: {
@@ -166,6 +192,7 @@ export const useStudio = create<Studio>((set, get) => ({
         schema: r.schema,
         error: r.error,
         sql: "SELECT * FROM data_janaan LIMIT 100;",
+        suggestion: undefined,
       });
     } catch (e) {
       set({
