@@ -125,6 +125,8 @@ test("shows real plan and step-through changes selection", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Aliran pelaksanaan" }),
   ).toBeVisible();
+  if ((page.viewportSize()?.width ?? 1440) >= 1100)
+    await expect(page.locator(".replay-controls")).toBeInViewport();
   await page
     .getByRole("button", { name: "Langkah pelan", exact: true })
     .click();

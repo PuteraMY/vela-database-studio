@@ -63,7 +63,7 @@ function Plan({ trace }: { trace: Trace[] }) {
         siblings.length > 1
           ? (width - siblings.length * 140) / 2 + 10 + idx * 140
           : (width - 228) / 2,
-      y: depths[i] * 96 + 18,
+      y: depths[i] * 70 + 10,
       w,
     };
   });
@@ -85,7 +85,7 @@ function Plan({ trace }: { trace: Trace[] }) {
       </div>
       <div className="plan-canvas">
         <svg
-          viewBox={`0 0 ${width} ${(maxDepth + 1) * 96 + 10}`}
+          viewBox={`0 0 ${width} ${(maxDepth + 1) * 70 + 4}`}
           className="plan-svg"
           style={{ minWidth: width }}
           role="group"
@@ -117,7 +117,7 @@ function Plan({ trace }: { trace: Trace[] }) {
             const j = trace.findIndex((x) => x.id === t.parent),
               a = positions[i],
               b = positions[j];
-            const d = `M${a.x + a.w / 2},${a.y + 65} C${a.x + a.w / 2},${a.y + 85} ${b.x + b.w / 2},${b.y - 18} ${b.x + b.w / 2},${b.y - 4}`;
+            const d = `M${a.x + a.w / 2},${a.y + 58} C${a.x + a.w / 2},${a.y + 64} ${b.x + b.w / 2},${b.y - 12} ${b.x + b.w / 2},${b.y - 4}`;
             return (
               <g key={`edge-${t.id}`}>
                 <path
@@ -157,7 +157,7 @@ function Plan({ trace }: { trace: Trace[] }) {
                   x={p.x}
                   y={p.y}
                   width={p.w}
-                  height="65"
+                  height="58"
                   rx="3"
                   fill={highlight ? "#18322F" : "#111A27"}
                   stroke={highlight ? "#2EE6C5" : "#2A3A50"}
@@ -185,14 +185,14 @@ function Plan({ trace }: { trace: Trace[] }) {
                 </text>
                 <rect
                   x={p.x + 12}
-                  y={p.y + 52}
+                  y={p.y + 48}
                   width={p.w - 24}
                   height="2"
                   fill="#253044"
                 />
                 <rect
                   x={p.x + 12}
-                  y={p.y + 52}
+                  y={p.y + 48}
                   width={Math.max(2, ((p.w - 24) * t.ms) / maxMs)}
                   height="2"
                   fill={i < 2 ? "#5B9DFF" : "#2EE6C5"}

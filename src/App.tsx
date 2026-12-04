@@ -546,6 +546,10 @@ export default function App() {
               panel.style.setProperty("--parallax-y", `${y * 8}px`);
               panel.style.setProperty("--depth-x", `${x * -4}px`);
               panel.style.setProperty("--depth-y", `${y * -4}px`);
+              panel.style.setProperty("--tilt-x", `${y * -1.1}deg`);
+              panel.style.setProperty("--tilt-y", `${x * 1.1}deg`);
+              panel.style.setProperty("--depth-tilt-x", `${y * 0.5}deg`);
+              panel.style.setProperty("--depth-tilt-y", `${x * -0.5}deg`);
               panel.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
               panel.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
             }}
@@ -555,6 +559,10 @@ export default function App() {
               panel.style.setProperty("--parallax-y", "0px");
               panel.style.setProperty("--depth-x", "0px");
               panel.style.setProperty("--depth-y", "0px");
+              panel.style.setProperty("--tilt-x", "0deg");
+              panel.style.setProperty("--tilt-y", "0deg");
+              panel.style.setProperty("--depth-tilt-x", "0deg");
+              panel.style.setProperty("--depth-tilt-y", "0deg");
               panel.style.setProperty("--light-x", "50%");
               panel.style.setProperty("--light-y", "20%");
             }}
@@ -562,42 +570,56 @@ export default function App() {
             <div className="assistant-heading">
               <div>
                 <span className="assistant-mark">
-                  <Icon name="bolt" />
+                  <Icon name="layers" size={19} />
                 </span>
                 <div>
                   <h2>Pembantu VELA</h2>
-                  <p>Ruang untuk bantuan berasaskan konteks</p>
+                  <p>SQL dan skema</p>
                 </div>
               </div>
-              <span className="assistant-status-badge">Belum tersedia</span>
+              <span className="assistant-status-badge">
+                Belum tersedia <span>Fasa 3</span>
+              </span>
             </div>
-            <div className="assistant-status">
-              <span className="status-orbit" />
-              <span>Fungsi bantuan belum diaktifkan</span>
-            </div>
-            <p className="assistant-copy">
-              Pembantu VELA dirancang untuk memahami skema dan pertanyaan anda.
-              Fungsi ini akan dibina dalam Fasa 3.
-            </p>
-            <div className="assistant-readiness">
-              <span>STATUS PEMBANGUNAN</span>
-              <strong>Akan datang dalam Fasa 3</strong>
-              <p>
-                Tiada inferens, perbualan atau cadangan SQL tersedia dalam versi
-                ini.
-              </p>
-            </div>
-            <div
-              className="assistant-capabilities"
-              aria-label="Keupayaan dirancang"
-            >
-              <h3>Keupayaan dirancang</h3>
-              <ul>
-                <li>Terangkan atau baiki SQL</li>
-                <li>Semak skema dan pelan pelaksanaan</li>
-                <li>Cadangan SQL untuk semakan anda</li>
-              </ul>
-            </div>
+            <section className="assistant-history" aria-label="Sejarah perbualan pembantu">
+              <div className="assistant-empty-state">
+                <span className="assistant-empty-mark">
+                  <Icon name="bolt" size={19} />
+                </span>
+                <div className="assistant-empty-title">
+                  <h3>Perbualan belum tersedia</h3>
+                  <p>
+                    Tiada inferens atau jawapan AI dalam versi ini. Pembantu
+                    akan diaktifkan selepas sambungan Fasa 3 siap.
+                  </p>
+                </div>
+                <div className="assistant-capabilities" aria-label="Keupayaan dirancang">
+                  <h4>Akan menyokong</h4>
+                  <div><Icon name="code" size={15} /><span>Semak dan terangkan SQL</span></div>
+                  <div><Icon name="database" size={15} /><span>Gunakan konteks skema</span></div>
+                  <div><Icon name="layers" size={15} /><span>Huraikan pelan pertanyaan</span></div>
+                  <div><Icon name="check" size={15} /><span>Cadangan SQL untuk semakan</span></div>
+                  <div><Icon name="chart" size={15} /><span>Semak pengoptimuman</span></div>
+                </div>
+              </div>
+            </section>
+            <section className="assistant-context" aria-label="Konteks ruang kerja setempat">
+              <div className="assistant-context-heading">
+                <h3>Konteks ruang kerja</h3>
+                <span>Setempat</span>
+              </div>
+              <div className="assistant-context-row">
+                <Icon name="database" size={16} />
+                <span>Set data</span>
+                <strong>{datasetNames[s.dataset]}</strong>
+              </div>
+              <div className="assistant-context-row">
+                <Icon name="table" size={16} />
+                <span>Skema</span>
+                <strong>{s.schema.length} jadual</strong>
+              </div>
+              <p>Maklumat ini belum dihantar kepada pembantu.</p>
+            </section>
             <div className="assistant-controls">
               <label>
                 <input
@@ -615,6 +637,18 @@ export default function App() {
                 />{" "}
                 Gerakan ruang
               </label>
+            </div>
+            <div className="assistant-composer" aria-label="Penulis mesej belum tersedia">
+              <textarea
+                aria-label="Mesej kepada Pembantu VELA, belum tersedia"
+                placeholder="Pembantu belum tersedia dalam Fasa 3"
+                disabled
+                rows={2}
+              />
+              <button aria-label="Hantar mesej kepada pembantu" disabled>
+                <Icon name="arrow" size={17} />
+              </button>
+              <p>Perbualan dan cadangan SQL belum diaktifkan.</p>
             </div>
           </div>
         </aside>
