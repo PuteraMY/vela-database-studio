@@ -31,3 +31,22 @@ The mobile round trip and CLS increased in these samples. One observation per co
 The full-scan point predicate and join missed their existing targets in both builds. The benchmark validates result correctness independently of those timing targets. The source tree for the engine is identical across both runs. These timings include parsing through materialization and exclude browser rendering.
 
 Both checkouts ran `npm run benchmark`, including the paired indexed/forced-scan workloads at 1k, 10k and 100k rows. The branch also completed the repository's internal index-read, streaming, planner, 12-process calibration and full P1C-2C CPU/GC profiling comparisons. Those last protocols use the historical revisions pinned by their respective harnesses. The full profiler completed 18 timing and six diagnostic processes. [Baseline measurements](before/benchmarks.txt) · [Branch and historical comparisons](after/benchmarks.txt)
+
+## Security gate and repeated measurements
+
+The 7.1.2 cross-spawn update affects ESLint's development dependency. A clean install and full npm audit returned zero findings. Every file in the rebuilt production output matched the accepted `0a99032` build byte for byte.
+
+Five paired runs of `tools/browser-profile.ts` compared the integration and patched builds on the same machine and browser. Each run used a fresh page per viewport. The order of the two builds alternated between pairs. The table gives the median of the five observations, including the median of the per-run frame p95 values.
+
+| Metric | Desktop integration | Desktop patched | Mobile integration | Mobile patched |
+| --- | ---: | ---: | ---: | ---: |
+| 100k-row query round trip, ms | 373.4 | 355.2 | 388.7 | 367.8 |
+| Frame interval p95, ms | 16.7 | 16.8 | 16.8 | 16.7 |
+| Startup CLS | 0.00411 | 0.00768 | 0.00611 | 0.02195 |
+| Full workload CLS | 0.00411 | 0.00768 | 0.00611 | 0.02195 |
+
+On mobile, the higher CLS was already present before the first user input. A separate 390 × 844 startup probe held the two bundled font families and released them in either order. Loading Manrope grew the Phase 1 caption heading from 15 to 18 px, the caption from 34 to 37 px and moved the editor's top from y=206 to y=209. JetBrains Mono alone left the Phase 1 caption height at 34 px. The older integration caption grew from 27 to 29 px after both fonts loaded.
+
+Ten additional startup traces alternated an unmodified control with a browser-only 18 px line height on the caption heading and count. Chromium attributed editor movement to all five control runs and none of the five fixed-line-height runs. Median startup CLS fell from 0.02195 to 0.00570 while the final caption height stayed at 37 px. Other shift entries included the query controls and CodeMirror gutter. The shipped stylesheet retains the accepted Phase 1 styling. These are local lab observations. [Individual runs and font-load geometry](security-gate-performance.json)
+
+The repository scan/join and indexed SQL benchmarks passed all result assertions after the clean install. The full-scan point predicate (117.264 ms median) and 100k × 100 join (2515.350 ms median) still exceed their historical timing targets.

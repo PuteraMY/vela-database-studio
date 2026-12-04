@@ -4,7 +4,7 @@
 
 The isolated Phase 1 branch starts at integration commit `31d113e`. Results and the replay inspector now use one statement selection, including DDL. The viewport sizes the rendered row window and resets scroll and sort when the active statement changes. Table disclosures retain their state through filtering. Schema shortcuts, drawer focus return and explicit editor focus cover keyboard and mobile navigation.
 
-The screenshot pairs and benchmark comparisons are in the [Phase 1 evidence](evidence/phase1/README.md). The [testing record](TESTING.md) lists the release gates and the inherited dependency advisory.
+The screenshot pairs and benchmark comparisons are in the [Phase 1 evidence](evidence/phase1/README.md). The [testing record](TESTING.md) records the release gates and the cross-spawn 7.1.2 security update.
 
 ## Engine milestones
 

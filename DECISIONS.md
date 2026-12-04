@@ -1,5 +1,9 @@
 # Decisions
 
+## Phase 1 security gate (2026-12-04)
+
+The owner authorized a dependency change for the two cross-spawn advisories. ESLint 9.39.5 already accepts `^7.0.6`, so updating its locked development dependency to 7.1.2 requires only a new version, tarball URL and integrity hash. Browser layout experiments run against local builds.
+
 ## Phase 1 frontend stabilization (2026-12-03)
 
 Issue #14 spans several phases. This branch implements the owner-approved interaction fixes on the merged #13 checkpoint, `31d113e`. It keeps the Bahasa Melayu interface and the existing SQL engine and worker.

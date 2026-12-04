@@ -9,7 +9,9 @@
 | `npm run test:production` | 80/80 on the static build, including headers, reduced motion, accessibility and the 100k-row grid. |
 | `npm run curated` | 100/100 SQLite comparisons passed. |
 | `npm run fuzz` | 5,000/5,000 matched, seed 355866. |
-| `npm audit --audit-level=moderate` | Exit 1 on baseline and branch. The locked ESLint dependency cross-spawn 7.0.6 has one critical Windows advisory. The frontend track excludes dependency and lockfile changes. [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) |
+| `npm ci` and `npm audit` | Clean install resolved ESLint → cross-spawn 7.1.2. Full JSON audit reported 0 findings at every severity and the CI moderate-threshold audit passed. |
+
+The security-gate rerun used the updated lockfile. The previous audit at `0a99032` failed on cross-spawn 7.0.6. Both advisories are covered by 7.1.2 within the existing ESLint range. A recursive comparison found every production build file byte-identical to the accepted frontend. [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)
 
 Both final browser runs had zero skipped, flaky or unexpected cases. Intermediate runs exposed a missing keyboard stop on the editor scroller and a new-query caret in the introductory comment. The final keyboard-exit test asserts the next visible control on each layout. The focused editor case passed three times per project. Seven additional browser cases cover statement selection through DDL, keyboard scrolling, search and disclosure state, replay synchronization, virtual-window positioning, and editor focus. The responsive suite also checks drawer focus restoration and exit.
 
