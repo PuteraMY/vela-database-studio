@@ -139,3 +139,7 @@ The result viewport owns its scroll measurements and overscan. Display sorting o
 - At 768–1099px, keep the editor/results/Inspector in a single vertical reading column and preserve the collapsible schema. Below 768px, the bottom navigation is the panel switcher and the result toolbar has a dedicated row to prevent tool/status collisions. Mobile action targets are at least 44px.
 - Keep Inspector operator values derived from actual traces. Tighten the SVG graph pitch and make replay controls sticky within the Inspector's scroll area so all recorded operators and controls are reachable at intermediate widths.
 - Record the three rendered, reviewed refinement passes and their fixes in `evidence/phase2c/`. Preserve before/after browser screenshots and actual browser recording. No merge or deployment.
+
+## Phase 3 local inference
+
+The owner authorized the Assistant to perform real inference. The scope adds a standalone Node gateway, one authenticated local llama.cpp adapter and a disposable schema-review worker to the existing studio. Core SQL execution, worker protocol and the P1C-2C checkpoint retain their existing behavior. A static studio can operate independently of the optional gateway. The browser checks availability on request and previews bounded context for each generation. The decision covers a trusted single-user computer. Shared public hosting and remote providers require a separate security design. [Architecture, provider sources and local operation](ASSISTANT.md)

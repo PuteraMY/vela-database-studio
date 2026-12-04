@@ -8,11 +8,11 @@ test("dock assistant is clearly unavailable, glass can be disabled and reduced m
   const trigger = page.getByRole("button", { name: "Pembantu VELA" });
   await trigger.click();
   const panel = page.getByRole("tabpanel", {
-    name: "Pembantu VELA akan datang",
+    name: "Pembantu VELA",
   });
   await expect(panel).toBeVisible();
-  await expect(panel).toContainText("Fasa 3");
-  await expect(panel).toContainText("Tiada inferens atau jawapan AI");
+  await expect(panel).toContainText("Luar talian");
+  await expect(panel).toContainText("Sambungkan model setempat");
   await expect(
     panel.getByRole("textbox", { name: /belum tersedia/i }),
   ).toBeDisabled();
@@ -20,7 +20,7 @@ test("dock assistant is clearly unavailable, glass can be disabled and reduced m
     panel.getByRole("button", { name: "Hantar mesej kepada pembantu" }),
   ).toBeDisabled();
   await expect(panel).toContainText(
-    "Maklumat ini belum dihantar kepada pembantu.",
+    "Konteks kekal pada peranti sehingga anda mengesahkan perkongsian.",
   );
   await expect(page.getByRole("tab", { name: /Pembantu AI/ })).toBeFocused();
   const runBounds = await page.locator(".run-button").boundingBox();
@@ -48,7 +48,7 @@ test("assistant parallax stays within its dock and follows pointer position", as
   await page.goto("/");
   await page.getByRole("button", { name: "Pembantu VELA" }).click();
   const panel = page.getByRole("tabpanel", {
-    name: "Pembantu VELA akan datang",
+    name: "Pembantu VELA",
   });
   await panel.hover({ position: { x: 20, y: 90 } });
   const transform = await panel.evaluate(
@@ -289,7 +289,7 @@ test("mobile assistant navigation and controls remain touch sized", async ({
     "page",
   );
   await expect(
-    page.getByRole("tabpanel", { name: "Pembantu VELA akan datang" }),
+    page.getByRole("tabpanel", { name: "Pembantu VELA" }),
   ).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: /belum tersedia/i }),

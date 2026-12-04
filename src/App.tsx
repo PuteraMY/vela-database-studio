@@ -1,3 +1,4 @@
+import { Assistant } from "./assistant/Assistant";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStudio } from "./state/studio";
 import { datasetNames, type Dataset } from "./engine/datasets";
@@ -98,7 +99,10 @@ export default function App() {
       }
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
-        if (!document.querySelector("dialog[open]")) {
+        if (
+          !document.querySelector("dialog[open]") &&
+          !(e.target instanceof Element && e.target.closest("#vela-assistant"))
+        ) {
           void useStudio
             .getState()
             .run()
@@ -520,7 +524,6 @@ export default function App() {
               onClick={() => setRightPanel("assistant")}
             >
               <Icon name="bolt" size={14} /> Pembantu AI{" "}
-              <span className="dock-coming">Fasa 3</span>
             </button>
           </div>
           <div
@@ -533,7 +536,7 @@ export default function App() {
           <div
             id="vela-assistant"
             className={`assistant-panel dock-pane ${rightPanel === "assistant" ? "is-active" : ""}`}
-            aria-label="Pembantu VELA akan datang"
+            aria-label="Pembantu VELA"
             role="tabpanel"
             hidden={rightPanel !== "assistant"}
             onPointerMove={(event) => {
@@ -567,89 +570,30 @@ export default function App() {
               panel.style.setProperty("--light-y", "20%");
             }}
           >
-            <div className="assistant-heading">
-              <div>
-                <span className="assistant-mark">
-                  <Icon name="layers" size={19} />
-                </span>
-                <div>
-                  <h2>Pembantu VELA</h2>
-                  <p>SQL dan skema</p>
+            <Assistant
+              key={s.dataset}
+              insert={openEditor}
+              settings={
+                <div className="assistant-controls">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={glassEnabled}
+                      onChange={(e) => setGlassEnabled(e.target.checked)}
+                    />{" "}
+                    Kesan kaca
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={motionEnabled}
+                      onChange={(e) => setMotionEnabled(e.target.checked)}
+                    />{" "}
+                    Gerakan ruang
+                  </label>
                 </div>
-              </div>
-              <span className="assistant-status-badge">
-                Belum tersedia <span>Fasa 3</span>
-              </span>
-            </div>
-            <section className="assistant-history" aria-label="Sejarah perbualan pembantu">
-              <div className="assistant-empty-state">
-                <span className="assistant-empty-mark">
-                  <Icon name="bolt" size={19} />
-                </span>
-                <div className="assistant-empty-title">
-                  <h3>Perbualan belum tersedia</h3>
-                  <p>
-                    Tiada inferens atau jawapan AI dalam versi ini. Pembantu
-                    akan diaktifkan selepas sambungan Fasa 3 siap.
-                  </p>
-                </div>
-                <div className="assistant-capabilities" aria-label="Keupayaan dirancang">
-                  <h4>Akan menyokong</h4>
-                  <div><Icon name="code" size={15} /><span>Semak dan terangkan SQL</span></div>
-                  <div><Icon name="database" size={15} /><span>Gunakan konteks skema</span></div>
-                  <div><Icon name="layers" size={15} /><span>Huraikan pelan pertanyaan</span></div>
-                  <div><Icon name="check" size={15} /><span>Cadangan SQL untuk semakan</span></div>
-                  <div><Icon name="chart" size={15} /><span>Semak pengoptimuman</span></div>
-                </div>
-              </div>
-            </section>
-            <section className="assistant-context" aria-label="Konteks ruang kerja setempat">
-              <div className="assistant-context-heading">
-                <h3>Konteks ruang kerja</h3>
-                <span>Setempat</span>
-              </div>
-              <div className="assistant-context-row">
-                <Icon name="database" size={16} />
-                <span>Set data</span>
-                <strong>{datasetNames[s.dataset]}</strong>
-              </div>
-              <div className="assistant-context-row">
-                <Icon name="table" size={16} />
-                <span>Skema</span>
-                <strong>{s.schema.length} jadual</strong>
-              </div>
-              <p>Maklumat ini belum dihantar kepada pembantu.</p>
-            </section>
-            <div className="assistant-controls">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={glassEnabled}
-                  onChange={(e) => setGlassEnabled(e.target.checked)}
-                />{" "}
-                Kesan kaca
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={motionEnabled}
-                  onChange={(e) => setMotionEnabled(e.target.checked)}
-                />{" "}
-                Gerakan ruang
-              </label>
-            </div>
-            <div className="assistant-composer" aria-label="Penulis mesej belum tersedia">
-              <textarea
-                aria-label="Mesej kepada Pembantu VELA, belum tersedia"
-                placeholder="Pembantu belum tersedia dalam Fasa 3"
-                disabled
-                rows={2}
-              />
-              <button aria-label="Hantar mesej kepada pembantu" disabled>
-                <Icon name="arrow" size={17} />
-              </button>
-              <p>Perbualan dan cadangan SQL belum diaktifkan.</p>
-            </div>
+              }
+            />
           </div>
         </aside>
       </main>
