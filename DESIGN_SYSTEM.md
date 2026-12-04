@@ -57,3 +57,15 @@ The 2026-12-04 owner-approved mockup review led to a compact three-column studio
 The Assistant pane describes its Phase 3 status without simulated output or a disabled prompt control. The owner-approved glass exception is limited to this pane and existing contextual/floating surfaces. It has visible translucent tint, blur, a fine lit edge, solid fallback and user toggle. Pointer effects update only a decorative lighting layer, ease back to rest and are disabled under reduced motion or the user setting. No continuous motion is used.
 
 At desktop widths, the schema column is 248–270px and the dock is 326–360px; the center remains fluid. Tablet keeps the schema drawer and puts Inspector/Assistant beneath results. Mobile shows one workspace pane at a time, adds Assistant to bottom navigation, and keeps the sticky Run action. Dense table and schema type were increased slightly while retaining compact data density. Mobile caption line heights remain fixed at 18px to preserve Phase 2 CLS work.
+
+## Phase 2C refinement
+
+The Phase 2C layer refines the established VELA palette instead of introducing a second brand. Current browser tokens in `src/phase2c.css` are `--bg: #080e13`, `--panel: #101922`, `--raised: #17232e`, `--surface-low: #0b131a`, `--surface-high: #131f29`, teal `--primary: #40dfc0`, and low-contrast `--edge-soft` / `--edge-light` separators. Panel shadow uses one ambient shadow and one inner edge. Corner radii remain 3–4px; the main work area is distinguished by surface value and spacing, not repeated high-contrast borders.
+
+The Assistant glass state layers a tinted translucent surface, 24px backdrop blur, a subtle edge highlight, and two decorative depth planes. Its solid fallback removes backdrop filtering and returns to an opaque panel. The command palette and native dialog use a restrained frosted surface. SQL editor, results grid, schema tree, and Inspector graph remain opaque. Glass and motion controls are separate settings.
+
+Typography keeps locally bundled Manrope and JetBrains Mono. Body copy and data labels use 11–14px sizes, with 9–10px reserved for true metadata; SQL uses 14px on desktop and 13px on mobile. Data values remain tabular and the editor retains CodeMirror syntax and keymaps.
+
+At mobile widths, Results Grid tabs and export controls form separate rows; status and execution time remain distinct. Header sort controls and visible export actions meet the 44px touch target minimum. Tablet pages stack the editor, results, and Inspector in reading order; mobile shows one panel at a time and keeps the Run action fixed in the workspace bar.
+
+The Phase 2C review log links actual browser screenshots for desktop, tablet, mobile, editor, grid, Inspector, Assistant glass/solid comparison and command palette. Motion evidence is a short Playwright browser recording. These are implemented product screenshots, not generated mockups; see `evidence/phase2c/README.md`.

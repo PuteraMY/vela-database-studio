@@ -11,9 +11,16 @@ test("dock assistant is clearly unavailable, glass can be disabled and reduced m
     name: "Pembantu VELA akan datang",
   });
   await expect(panel).toBeVisible();
-  await expect(panel).toContainText("Akan datang dalam Fasa 3");
+  await expect(panel).toContainText("Fasa 3");
+  await expect(panel).toContainText("Tiada inferens atau jawapan AI");
+  await expect(
+    panel.getByRole("textbox", { name: /belum tersedia/i }),
+  ).toBeDisabled();
+  await expect(
+    panel.getByRole("button", { name: "Hantar mesej kepada pembantu" }),
+  ).toBeDisabled();
   await expect(panel).toContainText(
-    "Tiada inferens, perbualan atau cadangan SQL tersedia",
+    "Maklumat ini belum dihantar kepada pembantu.",
   );
   await expect(page.getByRole("tab", { name: /Pembantu AI/ })).toBeFocused();
   const runBounds = await page.locator(".run-button").boundingBox();
@@ -63,18 +70,26 @@ test("assistant and inspector dock tabs support keyboard switching", async ({
 }) => {
   await page.goto("/");
   const assistant = page.getByRole("tab", { name: /Pembantu AI/ });
-  if ((page.viewportSize()?.width ?? 1440) < 768)
-    await page
+  if ((page.viewportSize()?.width ?? 1440) < 768) {
+    const navigation = page
       .getByRole("navigation", { name: "Panel studio" })
-      .getByRole("button", { name: "Pembantu" })
-      .click();
-  else await page.getByRole("button", { name: "Pembantu VELA" }).click();
-  await expect(assistant).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("tab", { name: "Pemeriksa" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+    const assistantButton = navigation.getByRole("button", { name: "Pembantu" });
+    await assistantButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(assistantButton).toHaveAttribute("aria-current", "page");
+    const inspectorButton = navigation.getByRole("button", { name: "Pelan" });
+    await inspectorButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(inspectorButton).toHaveAttribute("aria-current", "page");
+  } else {
+    await page.getByRole("button", { name: "Pembantu VELA" }).click();
+    await expect(assistant).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("tab", { name: "Pemeriksa" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  }
 });
 test("assistant dock passes automated WCAG AA checks", async ({ page }) => {
   await page.goto("/");
@@ -84,7 +99,15 @@ test("assistant dock passes automated WCAG AA checks", async ({ page }) => {
       .getByRole("button", { name: "Pembantu" })
       .click();
   else await page.getByRole("button", { name: "Pembantu VELA" }).click();
-  await expect(page.getByRole("tab", { name: /Pembantu AI/ })).toBeFocused();
+  if ((page.viewportSize()?.width ?? 1440) < 768) {
+    await expect(
+      page
+        .getByRole("navigation", { name: "Panel studio" })
+        .getByRole("button", { name: "Pembantu" }),
+    ).toBeFocused();
+  } else {
+    await expect(page.getByRole("tab", { name: /Pembantu AI/ })).toBeFocused();
+  }
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -136,6 +159,14 @@ for (const width of [360, 390, 768, 1099, 1100, 1440, 1920])
         );
       expect(smallTargets).toEqual([]);
     } else if (width < 1100) {
+      const columns = await Promise.all(
+        [".editor-panel", ".results-panel", ".inspector-panel"].map((selector) =>
+          page.locator(selector).boundingBox(),
+        ),
+      );
+      expect(columns.every((box) => box !== null)).toBe(true);
+      expect(Math.max(...columns.map((box) => box!.x)) - Math.min(...columns.map((box) => box!.x))).toBeLessThan(1);
+      expect(columns.every((box) => box!.width > width - 48)).toBe(true);
       await page.getByRole("button", { name: "Buka skema" }).click();
       await expect(
         page.getByRole("complementary", { name: "Penjelajah skema" }),
@@ -168,6 +199,22 @@ for (const width of [360, 390, 768, 1099, 1100, 1440, 1920])
       await expect(
         page.getByRole("complementary", { name: "Panel sisi", exact: true }),
       ).toBeVisible();
+      await page.locator(".inspector-panel").scrollIntoViewIfNeeded();
+      await page.locator(".inspector-content").evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
+      const [lastNode, replay, inspectorContent] = await Promise.all(
+        [".plan-node:last-child", ".replay-controls", ".inspector-content"].map(
+          (selector) => page.locator(selector).boundingBox(),
+        ),
+      );
+      expect(lastNode).not.toBeNull();
+      expect(replay).not.toBeNull();
+      expect(inspectorContent).not.toBeNull();
+      expect(lastNode!.y + lastNode!.height).toBeLessThanOrEqual(replay!.y);
+      expect(replay!.y + replay!.height).toBeLessThanOrEqual(
+        inspectorContent!.y + inspectorContent!.height + 1,
+      );
     } else {
       await expect(
         page.getByRole("complementary", { name: "Penjelajah skema" }),
@@ -175,6 +222,31 @@ for (const width of [360, 390, 768, 1099, 1100, 1440, 1920])
       await expect(
         page.getByRole("complementary", { name: "Panel sisi", exact: true }),
       ).toBeVisible();
+    }
+    if (width >= 1100) {
+      const [tabs, tools, graph, replay] = await Promise.all(
+        [
+          ".result-tabs [role=tablist]",
+          ".result-tools",
+          ".plan-canvas",
+          ".replay-controls",
+        ].map((selector) => page.locator(selector).boundingBox()),
+      );
+      expect(tabs).not.toBeNull();
+      expect(tools).not.toBeNull();
+      const overlap =
+        tabs!.x < tools!.x + tools!.width &&
+        tabs!.x + tabs!.width > tools!.x &&
+        tabs!.y < tools!.y + tools!.height &&
+        tabs!.y + tabs!.height > tools!.y;
+      expect(overlap).toBe(false);
+      if (width < 1240) {
+        expect(graph).not.toBeNull();
+        expect(replay).not.toBeNull();
+        expect(replay!.y).toBeGreaterThanOrEqual(
+          graph!.y + graph!.height - 1,
+        );
+      }
     }
   });
 test("mobile assistant navigation and controls remain touch sized", async ({
@@ -186,9 +258,42 @@ test("mobile assistant navigation and controls remain touch sized", async ({
     .getByRole("navigation", { name: "Panel studio" })
     .getByRole("button", { name: "Pembantu" })
     .click();
+  const navigation = page.getByRole("navigation", { name: "Panel studio" });
+  await navigation.getByRole("button", { name: "Hasil" }).click();
+  const tabBounds = await page.locator(".result-tabs [role=tablist]").boundingBox();
+  const toolBounds = await page.locator(".result-tools").boundingBox();
+  expect(tabBounds).not.toBeNull();
+  expect(toolBounds).not.toBeNull();
+  expect(tabBounds!.y + tabBounds!.height).toBeLessThanOrEqual(toolBounds!.y + 1);
+  const summaryBounds = await page.locator(".result-summary").evaluate((element) => {
+    const children = Array.from(element.children)
+      .filter((child) => !child.classList.contains("result-time"))
+      .map((child) => child.getBoundingClientRect());
+    return Math.max(...children.map((rect) => rect.right));
+  });
+  const timeBounds = await page.locator(".result-time").boundingBox();
+  expect(timeBounds).not.toBeNull();
+  expect(summaryBounds).toBeLessThanOrEqual(timeBounds!.x + 1);
+  const smallResultButtons = await page.locator("button:visible").evaluateAll((elements) =>
+    elements
+      .filter((element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.width < 43.9 || rect.height < 43.9;
+      })
+      .map((element) => element.getAttribute("aria-label") ?? element.textContent),
+  );
+  expect(smallResultButtons).toEqual([]);
+  await navigation.getByRole("button", { name: "Pembantu" }).click();
+  await expect(navigation.getByRole("button", { name: "Pembantu" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await expect(
     page.getByRole("tabpanel", { name: "Pembantu VELA akan datang" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: /belum tersedia/i }),
+  ).toBeInViewport();
   await page.getByRole("navigation", { name: "Panel studio" }).getByRole("button", { name: "Pelan" }).click();
   await expect(page.getByRole("tab", { name: "Pelan" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("navigation", { name: "Panel studio" }).getByRole("button", { name: "Pembantu" }).click();
@@ -199,6 +304,52 @@ test("mobile assistant navigation and controls remain touch sized", async ({
     );
   expect(labels.length).toBe(2);
   expect(labels.every((height) => height >= 44)).toBe(true);
+});
+test("mobile SQL line geometry stays stable while fonts load", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const measure = window as Window & { __velaShiftTotal?: number };
+    measure.__velaShiftTotal = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as PerformanceEntry[] & {
+        hadRecentInput?: boolean;
+        value?: number;
+      }[]) {
+        if (!entry.hadRecentInput)
+          measure.__velaShiftTotal =
+            (measure.__velaShiftTotal ?? 0) + (entry.value ?? 0);
+      }
+    }).observe({ type: "layout-shift", buffered: true } as PerformanceObserverInit);
+  });
+  await page.goto("/");
+  await page.locator(".cm-scroller").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  const geometry = await page.locator(".cm-scroller").evaluate((scroller) => {
+    const lines = Array.from(scroller.querySelectorAll(".cm-gutterElement"))
+      .map((line) => line.getBoundingClientRect())
+      .filter((rect) => rect.height > 0)
+      .slice(0, 6);
+    return {
+      lineHeight: getComputedStyle(scroller).lineHeight,
+      contentTopPadding: getComputedStyle(
+        scroller.querySelector(".cm-content")!,
+      ).paddingTop,
+      rowSteps: lines.slice(1).map((line, index) => line.top - lines[index].top),
+    };
+  });
+  const cls = await page.evaluate(
+    () => (window as Window & { __velaShiftTotal?: number }).__velaShiftTotal ?? 0,
+  );
+  expect(geometry.lineHeight).toBe("20px");
+  expect(geometry.contentTopPadding).toBe("20px");
+  expect(geometry.rowSteps.every((step) => Math.abs(step - 20) < 0.1)).toBe(true);
+  expect(cls).toBeLessThan(0.005);
 });
 test("mobile swipe switches panels without page overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

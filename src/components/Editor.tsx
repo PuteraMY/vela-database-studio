@@ -82,13 +82,13 @@ export function Editor({ focusRequest }: { focusRequest: number }) {
           EditorView.theme({
             "&": {
               height: "100%",
-              fontSize: "13px",
+              fontSize: "14px",
               color: "#E8EDF5",
               backgroundColor: "transparent",
             },
             ".cm-scroller": {
               fontFamily: '"JetBrains Mono", monospace',
-              lineHeight: "1.75",
+              lineHeight: "20px",
               overflow: "auto",
             },
             ".cm-content": { padding: "20px 0" },
@@ -97,7 +97,7 @@ export function Editor({ focusRequest }: { focusRequest: number }) {
               border: "none",
               color: "#8795AB",
               paddingRight: "12px",
-              minWidth: "42px",
+              minWidth: "46px",
             },
             ".cm-lineNumbers .cm-gutterElement": { padding: "0 8px 0 16px" },
             ".cm-activeLineGutter": {

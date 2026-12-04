@@ -59,7 +59,10 @@ export function Schema({
   return (
     <>
       <div className="pane-heading">
-        <span>SKEMA PANGKALAN DATA</span>
+        <span className="pane-title">
+          <Icon name="database" size={16} />
+          <span>Penjelajah skema</span>
+        </span>
         <span
           className="micro-count"
           role="status"
