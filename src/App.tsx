@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStudio } from "./state/studio";
 import { datasetNames, type Dataset } from "./engine/datasets";
 import { Editor } from "./components/Editor";
@@ -36,6 +36,45 @@ export default function App() {
     [search, setSearch] = useState(""),
     [csv, setCsv] = useState(""),
     [count, setCount] = useState(10000);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [glassEnabled, setGlassEnabled] = useState(true);
+  const [motionEnabled, setMotionEnabled] = useState(true);
+  const assistantRef = useRef<HTMLElement>(null);
+  const assistantTriggerRef = useRef<HTMLButtonElement>(null);
+  const assistantCloseRef = useRef<HTMLButtonElement>(null);
+  const assistantWasOpen = useRef(false);
+  const effectsEnabled =
+    motionEnabled &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useLayoutEffect(() => {
+    if (assistantOpen) {
+      const focusTimer = window.setTimeout(
+        () => assistantCloseRef.current?.focus(),
+        0,
+      );
+      assistantWasOpen.current = true;
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") setAssistantOpen(false);
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => {
+        window.clearTimeout(focusTimer);
+        window.removeEventListener("keydown", onKeyDown);
+      };
+    }
+    if (assistantWasOpen.current)
+      window.setTimeout(() => assistantTriggerRef.current?.focus(), 0);
+    assistantWasOpen.current = false;
+  }, [assistantOpen]);
+  const [editorFocusRequest, setEditorFocusRequest] = useState(0);
+  const searchInput = useRef<HTMLInputElement>(null);
+  function openEditor() {
+    setDrawer(false);
+    setModal(null);
+    setMobile("editor");
+    setEditorFocusRequest((count) => count + 1);
+  }
+  const drawerTrigger = useRef<HTMLButtonElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null),
     toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   function notify(message: string) {
@@ -53,6 +92,23 @@ export default function App() {
   }, []);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !(
+          e.target instanceof Element &&
+          e.target.closest(
+            "input,textarea,select,[contenteditable=true],dialog",
+          )
+        )
+      ) {
+        e.preventDefault();
+        if (window.innerWidth < 768) setMobile("skema");
+        else if (window.innerWidth < 1100) setDrawer(true);
+        requestAnimationFrame(() => searchInput.current?.focus());
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
         if (!document.querySelector("dialog[open]")) {
@@ -69,7 +125,14 @@ export default function App() {
         setModal((m) => (m === "command" ? null : "command"));
         setSearch("");
       }
-      if (e.key === "Escape") setDrawer(false);
+      if (
+        e.key === "Escape" &&
+        drawerTrigger.current?.getAttribute("aria-expanded") === "true" &&
+        !document.querySelector("dialog[open]")
+      ) {
+        setDrawer(false);
+        drawerTrigger.current.focus();
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -88,6 +151,30 @@ export default function App() {
     },
     [],
   );
+  useEffect(() => {
+    if (!drawer) return;
+    searchInput.current?.focus();
+    const tablet = window.matchMedia(
+      "(min-width: 768px) and (max-width: 1099px)",
+    );
+    const onResize = () => {
+      if (!tablet.matches) setDrawer(false);
+    };
+    const closeOnFocusExit = (event: FocusEvent) => {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest("#workspace-schema, .drawer-scrim, dialog")
+      ) {
+        setDrawer(false);
+      }
+    };
+    document.addEventListener("focusin", closeOnFocusExit);
+    tablet.addEventListener("change", onResize);
+    return () => {
+      document.removeEventListener("focusin", closeOnFocusExit);
+      tablet.removeEventListener("change", onResize);
+    };
+  }, [drawer]);
   const choosePanel = (panel: MobilePanel) => {
     setMobile(panel);
     if (panel === "pelan" || panel === "pokok") setInspector(panel);
@@ -108,8 +195,7 @@ export default function App() {
       icon: "plus" as IconName,
       action: () => {
         s.setSql("-- Tulis pertanyaan anda di sini\nSELECT ");
-        setModal(null);
-        setMobile("editor");
+        openEditor();
       },
     },
     {
@@ -153,7 +239,9 @@ export default function App() {
     },
   ];
   return (
-    <div className={`app ${dense ? "density-compact" : ""}`}>
+    <div
+      className={`app ${dense ? "density-compact" : ""} ${glassEnabled ? "glass-enabled" : "glass-disabled"} ${effectsEnabled ? "effects-enabled" : "effects-disabled"}`}
+    >
       <header className="topbar">
         <a href="#" className="brand" onClick={(e) => e.preventDefault()}>
           <svg
@@ -205,7 +293,9 @@ export default function App() {
         <div className="workspace-location">
           <button
             className="drawer-toggle icon-button"
-            aria-label="Buka skema"
+            ref={drawerTrigger}
+            aria-label={drawer ? "Sembunyikan skema" : "Buka skema"}
+            aria-controls="workspace-schema"
             aria-expanded={drawer}
             onClick={() => setDrawer(!drawer)}
           >
@@ -235,9 +325,7 @@ export default function App() {
             </select>
           </label>
           <span className="workspace-separator" />
-          <span className="workspace-description">
-            Teroka. Tanyakan. Fahami.
-          </span>
+          <span className="workspace-description">Ruang kerja setempat</span>
         </div>
         <div className="workspace-actions">
           <button
@@ -247,6 +335,27 @@ export default function App() {
             <Icon name="book" />
             Makmal berpandu
             <Icon name="arrow" size={13} />
+          </button>
+          <button
+            ref={assistantTriggerRef}
+            className="text-button assistant-trigger"
+            aria-expanded={assistantOpen}
+            aria-controls="vela-assistant"
+            onClick={() => {
+              const nextOpen = !assistantOpen;
+              setAssistantOpen(nextOpen);
+              window.setTimeout(
+                () =>
+                  (nextOpen
+                    ? assistantCloseRef.current
+                    : assistantTriggerRef.current
+                  )?.focus(),
+                0,
+              );
+            }}
+          >
+            <Icon name="layers" size={15} />
+            Pembantu VELA
           </button>
           <button
             className="primary-button run-button"
@@ -291,17 +400,23 @@ export default function App() {
           <button
             className="drawer-scrim"
             aria-label="Tutup skema"
-            onClick={() => setDrawer(false)}
+            onClick={() => {
+              setDrawer(false);
+              drawerTrigger.current?.focus();
+            }}
           />
         )}
-        <aside className="schema-panel" aria-label="Penjelajah skema">
+        <aside
+          id="workspace-schema"
+          className="schema-panel"
+          aria-label="Penjelajah skema"
+        >
           <Schema
+            key={s.dataset}
+            searchInput={searchInput}
             onImport={() => setModal("import")}
             onGenerate={() => setModal("generate")}
-            onSelect={() => {
-              setMobile("editor");
-              setDrawer(false);
-            }}
+            onSelect={openEditor}
           />
         </aside>
         <section className="editor-panel" aria-label="Ruang editor">
@@ -317,6 +432,7 @@ export default function App() {
               title="Pertanyaan baharu"
               onClick={() => {
                 s.setSql("-- Tulis pertanyaan anda di sini\nSELECT ");
+                openEditor();
                 notify(
                   "Pertanyaan baharu dibuka. Hasil terdahulu masih boleh dilihat.",
                 );
@@ -359,21 +475,16 @@ export default function App() {
             </div>
           </div>
           <div className="editor-caption">
-            <span>PERTANYAAN</span>
-            <span>
-              SQL<span className="caption-dot">·</span>
-              <span>VELA</span>
-            </span>
+            <h2>Pertanyaan SQL</h2>
+            <span>{s.sql.split("\n").length} baris</span>
           </div>
-          <Editor />
+          <Editor focusRequest={editorFocusRequest} />
           <div className="editor-footer">
             <span>
               <Icon name="bolt" size={12} />
               <kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk menjalankan
             </span>
-            <span>
-              {s.sql.split("\n").length} baris <i /> UTF-8
-            </span>
+            <span>UTF-8</span>
           </div>
         </section>
         <section className="results-panel" aria-label="Ruang hasil">
@@ -381,6 +492,100 @@ export default function App() {
         </section>
         <aside className="inspector-panel" aria-label="Pemeriksa">
           <Inspector tab={inspector} setTab={setInspector} />
+        </aside>
+        <aside
+          id="vela-assistant"
+          ref={assistantRef}
+          className={`assistant-panel ${assistantOpen ? "is-open" : ""}`}
+          aria-label="Pembantu VELA akan datang"
+          aria-hidden={!assistantOpen}
+          inert={!assistantOpen}
+          onPointerMove={(event) => {
+            if (!effectsEnabled || event.pointerType === "touch") return;
+            const panel = event.currentTarget;
+            const rect = panel.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            panel.style.setProperty("--parallax-x", `${x * 5}px`);
+            panel.style.setProperty("--parallax-y", `${y * 5}px`);
+            panel.style.setProperty("--tilt-x", `${y * -1.2}deg`);
+            panel.style.setProperty("--tilt-y", `${x * 1.2}deg`);
+            panel.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
+            panel.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
+          }}
+          onPointerLeave={(event) => {
+            const panel = event.currentTarget;
+            panel.style.setProperty("--parallax-x", "0px");
+            panel.style.setProperty("--parallax-y", "0px");
+            panel.style.setProperty("--tilt-x", "0deg");
+            panel.style.setProperty("--tilt-y", "0deg");
+            panel.style.setProperty("--light-x", "50%");
+            panel.style.setProperty("--light-y", "20%");
+          }}
+        >
+          <div className="assistant-heading">
+            <div>
+              <span className="assistant-mark">
+                <Icon name="bolt" />
+              </span>
+              <div>
+                <h2>Pembantu VELA</h2>
+                <p>Kesedaran skema dan pertanyaan</p>
+              </div>
+            </div>
+            <button
+              ref={assistantCloseRef}
+              className="icon-button"
+              aria-label="Tutup pembantu"
+              onClick={() => {
+                setAssistantOpen(false);
+                window.setTimeout(
+                  () => assistantTriggerRef.current?.focus(),
+                  0,
+                );
+              }}
+            >
+              <Icon name="close" />
+            </button>
+          </div>
+          <div className="assistant-status">
+            <span className="status-orbit" />
+            <span>Ruang untuk aliran kerja AI</span>
+          </div>
+          <p className="assistant-copy">
+            Bina SQL daripada bahasa semula jadi, semak pepijat, fahami pelan
+            atau teliti pengoptimuman.
+          </p>
+          <div className="assistant-readiness">
+            <span>STATUS</span>
+            <strong>Akan datang dalam Fasa 3</strong>
+            <p>
+              Cadangan SQL akan disemak sebelum digunakan. Tiada inferens atau
+              jawapan automatik tersedia di sini.
+            </p>
+          </div>
+          <div className="assistant-controls">
+            <label>
+              <input
+                type="checkbox"
+                checked={glassEnabled}
+                onChange={(e) => setGlassEnabled(e.target.checked)}
+              />{" "}
+              Kesan kaca
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={motionEnabled}
+                onChange={(e) => setMotionEnabled(e.target.checked)}
+              />{" "}
+              Gerakan ruang
+            </label>
+          </div>
+          <button className="assistant-empty-input" disabled>
+            <span>Ruang input pembantu</span>
+            <Icon name="arrow" />
+          </button>
         </aside>
       </main>
       <footer className="statusbar">
@@ -509,8 +714,7 @@ export default function App() {
                     key={i}
                     onClick={() => {
                       s.setSql(sql);
-                      setModal(null);
-                      setMobile("editor");
+                      openEditor();
                     }}
                   >
                     <Icon name="clock" />
@@ -541,8 +745,7 @@ export default function App() {
                     <button
                       onClick={() => {
                         s.setSql(item.sql);
-                        setModal(null);
-                        setMobile("editor");
+                        openEditor();
                       }}
                     >
                       <Icon name="code" />
@@ -684,7 +887,7 @@ export default function App() {
               </button>
             </div>
           )}
-          {modal === "labs" && <Labs onClose={() => setModal(null)} />}
+          {modal === "labs" && <Labs onClose={openEditor} />}
         </Dialog>
       )}
     </div>

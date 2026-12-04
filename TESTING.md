@@ -1,5 +1,36 @@
 # Testing record
 
+## Phase 1 frontend verification (2026-12-04)
+
+| Local command | Result |
+| --- | --- |
+| `npm run verify` | Skill hashes verified, strict TypeScript and ESLint passed, 722/722 tests across 16 files passed, production build passed. |
+| `npm run test:e2e` | 80/80 on the development app across desktop and mobile. |
+| `npm run test:production` | 80/80 on the static build, including headers, reduced motion, accessibility and the 100k-row grid. |
+| `npm run curated` | 100/100 SQLite comparisons passed. |
+| `npm run fuzz` | 5,000/5,000 matched, seed 355866. |
+| `npm ci` and `npm audit` | Clean install resolved ESLint → cross-spawn 7.1.2. Full JSON audit reported 0 findings at every severity and the CI moderate-threshold audit passed. |
+
+The security-gate rerun used the updated lockfile. The previous audit at `0a99032` failed on cross-spawn 7.0.6. Both advisories are covered by 7.1.2 within the existing ESLint range. A recursive comparison found every production build file byte-identical to the accepted frontend. [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)
+
+Both final browser runs had zero skipped, flaky or unexpected cases. Intermediate runs exposed a missing keyboard stop on the editor scroller and a new-query caret in the introductory comment. The final keyboard-exit test asserts the next visible control on each layout. The focused editor case passed three times per project. Seven additional browser cases cover statement selection through DDL, keyboard scrolling, search and disclosure state, replay synchronization, virtual-window positioning, and editor focus. The responsive suite also checks drawer focus restoration and exit.
+
+All published benchmark commands, the internal read benchmark and the full controlled profiling protocol completed. The scripted viewport inspection reported zero issues and matching viewport, body and document widths at 360, 390, 768, 1100 and 1440 px. [Measurements and screenshots](evidence/phase1/README.md)
+
+## P1C-2C verification (2026-11-19)
+
+`npx vitest run tests/profiling-metrics.test.ts tests/profiling-integration.test.ts` passed **14/14** (0.767s). Tests check finite samples, known median/variance, deterministic paired bootstrap/A-A controls, clipping and union of overlapping GC intervals, duration-weighted CPU self attribution, allocation self totals, malformed inputs and actual retention of collected allocation samples in Node's inspector. The runtime test allocates/discards arrays, forces collection, and distinguishes sampling with collected-object flags from surviving-only sampling. No engine tests were changed.
+
+The initial typecheck caught two new-tool typing errors: GC PerformanceEntry.detail needed an explicit GC shape; the invalid-statistics Vitest matrix spread arrays instead of wrapping them as data. Corrected both, then typecheck and focused tests passed. `npm run profile:planner -- --smoke` completed 1k timing and real CPU/heap captures with asserted results/affinity and nonempty profiles; smoke timings are not performance evidence.
+
+`npm run verify` passed skills integrity (eight entrypoints plus license), strict typecheck, ESLint, **722/722 unit tests across 16 files**, zero skipped (105.34s), and build (3.11s). `npm run test:production` passed **66/66**, zero skipped/flaky/unexpected. Curated SQLite **100/100** and fuzz **5000/5000** (seed 355866, zero mismatches) passed. `npm audit --json` reported zero advisories. Production cases retain layouts, Worker execution, access traces, console/header assertions and browser semantics. No application/config edits occurred during that suite. Completed results were recovered after interruption and retained, since engine/tools/tests had not changed.
+
+`npm run profile:planner` then completed with exit 0: 18 timing processes (six balanced version-order blocks) and six separate CPU/heap diagnostic processes. Every timing result and source-row/access assertion passed: 34,200 timed SQL executions and 41,040 timing warmup queries. Diagnostics run their own warmups plus 480 profiled no-LIMIT queries; counts and full boundary outputs are asserted. Source/harness hashes remain unchanged. Six CPU and six heap profiles have nonempty samples, raw artifact hashes and compact summaries. No benchmark/build/browser/test workloads ran concurrently. BENCHMARK.md documents conditional confidence intervals, all tails and limitations; the scoped protocol replaces unrelated legacy benchmark reruns.
+
+A read-only inspector `Debugger.getScriptSource` check mapped anonymous transpiled profile locations to qualification/source/projection and index cursor code. Analysis distinguishes sampled duration weights, frame counts, process CPU, observed GC duration and sampled allocation; these are not interchangeable metrics. No engine/threshold fix was claimed or introduced.
+
+Logs: `artifacts/p1c2c-{focused,smoke,verify,production,curated,fuzz,profile}.log`; raw profiles/report: `artifacts/p1c2c/`; compact evidence: `evidence/p1c2c-{profiling,verification}.json`. No delegation or new dependencies. Shared systematic-debugging and verification-before-completion guides were manually read; no plugin installation/catalog registration claim. Remote CI is reported separately on the PR.
+
 ## P1C-2B verification (2026-11-19)
 
 `npm run verify` passed skills integrity (eight entrypoints plus license hash), strict TypeScript, ESLint, **708/708 unit tests across 14 files**, zero skipped (90.09s), and production build (3.25s). `npm run test:production` passed **66/66** in 78.84s, zero skipped/flaky/unexpected. Existing browser cases cover 360/768/1100/1440 layouts, desktop/mobile Worker execution, actual access traces, NULL/index-drop fallback and console/header checks. No application/config edits occurred during production tests.
@@ -144,3 +175,13 @@ A later 48/50 run exposed invalid synthetic Touch fixtures without identifiers. 
 - `npm run benchmark`: real 100k-row results and hardware are in BENCHMARK.md and `evidence/benchmark.json`; source hashes did not change during the run.
 - `npx tsx tools/browser-profile.ts`: production preview, Chromium 158, one unthrottled sample per viewport. Initial CLS was 0.0041/0.0061; p95 sampled frame intervals were 16.7/16.7ms, with maximum 50.0/33.4ms. After the empty-spacer fix, scripted-workload CLS is 0.0065/0.0061; the earlier 10.62/32.82 samples and the investigation remain available as before/after evidence. Event Timing maxima are not field INP.
 - GitHub Actions [run 43174807797](https://github.com/PuteraMY/vela-database-studio/actions/runs/43174807797) subsequently passed on commit `9b58b91`: clean npm ci, core gates, 268 unit tests, 62 browser tests, 100 curated cases, 5,000 fuzz queries and audit. Actual job logs and step statuses were read. Action-runtime/ESLint deprecation and npm allowScripts notices remain nonblocking tooling maintenance items; no warning-free install log is claimed. No hosted production verification or deployment is claimed.
+
+## Phase 2 premium UI and motion
+
+- `npm run verify`: skill integrity, TypeScript, ESLint, all 722 unit tests, and the production build passed.
+- `npm run test:e2e`: 94/94 Playwright checks passed against the development app. `npm run test:production`: 94/94 passed against the production preview.
+- Responsive coverage includes 360, 390, 768, 1099, 1100, and 1440 px; it checks page overflow, collapsible panels, 44 px touch targets, Assistant focus/escape behavior, reduced motion, and unchanged editor/grid geometry during parallax.
+- Automated WCAG AA scans passed for the base workspace and open Assistant overlay on desktop and mobile. Manual screen-reader and physical-device validation were not performed.
+- `npm run curated`: 100/100 SQLite comparisons. `npm run fuzz`: 5,000/5,000 (seed 355866). `npm audit --audit-level=low`: zero vulnerabilities. No dependency or lockfile changes were made.
+- `npm run benchmark`: all query correctness assertions passed. The existing primary-key full-scan target (<5 ms) and join target (<1000 ms) remain unmet; neither is claimed as a Phase 2 regression or improvement. See [Phase 2 paired profiles, screenshots, video and benchmark reports](evidence/phase2/README.md).
+- Five alternating production-browser profile pairs on Phase 1 commit `85b39297e2f026299529a61079d0910cac70d03b` and Phase 2 show mobile median startup/workload CLS decreasing from 0.02195 to 0.00383. The fixed 18 px editor caption line heights address the observed font-loading shift. p95 sampled frame intervals remained about 16.7 ms; these unthrottled Chromium lab samples do not establish field INP, device coverage or sustained 60 fps.

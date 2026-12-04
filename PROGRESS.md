@@ -1,6 +1,14 @@
 # Progress
 
-Current milestone: P1C-2B planner investigation and regression validation on `feat/vela-p1c2b-planner-calibration`, based on verified P1C-2A `c83da1883d101c3232857d13f047cc478ccaa8d6`. Local verification is complete; the historical regression has no confirmed cause and no production fix is claimed. Target P1C-2A; preserve PRs #1–#6/main.
+## Phase 1 frontend maintenance
+
+The isolated Phase 1 branch starts at integration commit `31d113e`. Results and the replay inspector now use one statement selection, including DDL. The viewport sizes the rendered row window and resets scroll and sort when the active statement changes. Table disclosures retain their state through filtering. Schema shortcuts, drawer focus return and explicit editor focus cover keyboard and mobile navigation.
+
+The screenshot pairs and benchmark comparisons are in the [Phase 1 evidence](evidence/phase1/README.md). The [testing record](TESTING.md) records the release gates and the cross-spawn 7.1.2 security update.
+
+## Engine milestones
+
+Current milestone: P1C-2C controlled CPU/GC profiling on `feat/vela-p1c2c-controlled-profiling`, based on verified P1C-2B `ff22873c11d7ed1595125081f60df958cb394b7e`. Local verification/profiling is complete; no production engine or planner threshold changes. Target P1C-2B; preserve PRs #1–#7/main.
 
 | Tier | Status | Verified boundary |
 | --- | --- | --- |
@@ -12,11 +20,22 @@ Current milestone: P1C-2B planner investigation and regression validation on `fe
 | P1C-1 — streaming equality | Implemented and locally verified | Existing exact cursor, downstream LIMIT/OFFSET, accurate consumed-entry trace and recursive cleanup. |
 | P1C-2A — bounded access planning | Implemented and locally verified | Positive bounded-prefix evidence may select early scan; all other eligible queries retain streaming indexes. |
 | P1C-2B — planner investigation | Locally verified investigation checkpoint | Repeated four-way measurements, A/A control and 26 additional regression tests; production engine/thresholds unchanged. |
+| P1C-2C — controlled profiling | Locally verified profiling checkpoint | CPU/heap/GC instrumentation, balanced process trials and uncertainty reporting; no performance fix claimed. |
 | Remaining P1 | Not started | No general optimizer/statistics, estimated EXPLAIN, indexed joins or tree visualizer. |
 | P2 — transactions, WAL, MVCC | Not started | Snippet IndexedDB storage is not database persistence. Transaction commands are rejected. |
 | P3 — advanced SQL | Not started | No subqueries, CTEs, set operations or windows. Fuzz/benchmark tooling is available for P0. |
 
-## P1C-2B verified investigation checkpoint
+## P1C-2C verified profiling checkpoint
+
+- Verified clean local/remote P1C-2B and open PR #7 with both checks successful. Worked detached from the exact base until all gates/profiling completed, then created the dedicated branch. No subagents, engine/UI changes, dependencies, services or shared-skill edits.
+- Added `profile:planner`, tested statistical/profile analysis helpers and runtime allocation-sampling verification. The smoke run completed timing, CPU and heap capture on 1k rows. Two initial tool/test TypeScript errors (GC entry annotation and test matrix shape) were corrected before final gates.
+- `npm run verify`: skills/typecheck/lint, **722/722 unit tests in 16 files** (105.34s), build (3.11s), all passed. Focused profiling tests **14/14**. `npm run test:production`: **66/66**, zero skipped/flaky/unexpected; curated **100/100**; fuzz **5000/5000**, seed 355866; audit zero advisories. Valid completed gates were retained across the session interruption; unchanged source/tool hashes were checked.
+- `npm run profile:planner` passed 18 timing and six diagnostic processes on identical 100k fixtures, using all six version orders, fixed heap/seed/CPU affinity, 30 warmup and 25 measured batches per workload/process. All 34,200 timed query results and source counts passed assertions. Two CPU/heap profiles per version capture 480 further query executions; profile windows check row counts plus complete boundary results. Engine/tool hashes remained unchanged.
+- No-LIMIT median/p95 ms: P1C-1 **51.668/80.975**, P1C-2A **50.013/72.465**, P1C-2B **51.418/92.089**. Paired process-median ratios: A/C1 **0.962 [0.884,1.048]**, identical-code B/A **1.027 [0.962,1.098]**. No reproducible planner regression or justification to change thresholds; residual variance remains.
+- All 450 no-LIMIT samples overlap GC (median 7.475/6.996/7.390 ms). Allocation sampling estimates 35.20–35.24 MiB/query across all six profiles. Common hotspots are qualification/source/projection, codec, row validation and GC; no new planner allocation hotspot. Timing/GC correlation is observational and historical causation remains unconfirmed.
+- Full methodology, tails, CPU/GC caveats and integration recommendation: BENCHMARK.md. Evidence: `evidence/p1c2c-profiling.json`, `evidence/p1c2c-verification.json`; raw logs/profiles in `artifacts/p1c2c*`. Remote CI is separate and reported with the PR. Stop here: no merge/deploy/general optimizer/P2/P3.
+
+## P1C-2B verified investigation checkpoint (historical)
 
 - Verified the exact P1C-2A commit, remote branch and PR #6 ancestry/checks before branching. Added `benchmark:calibration` and 26 regression tests; all production engine/UI/storage/Worker code, dependencies and skill sources are unchanged. No subagents.
 - Historical no-LIMIT 62.157 → 79.531 ms was not reproduced consistently. New P1C-1/P1C-2A/candidate medians: **49.139 / 45.355 / 54.934 ms**. P1C-2A and candidate have identical engine hashes; the A/A variation prevents a causal calibration claim. Keep the existing thresholds and accurate execution trace. Detailed medians/p95/variance and all samples are in BENCHMARK.md / `evidence/p1c2b-calibration.json`.
@@ -119,3 +138,12 @@ General optimizer/index access, P2/P3 behavior, six-lesson completeness, indexed
 - Resume on 2026-11-13: preserved the passing 511-test core log/build and 62-test production-browser log from 2026-11-12. Latest source/test/tool modification precedes both logs; no application/config changes followed. No expensive local suite was rerun.
 - Pending checks completed: curated 100/100; fuzz 5000/5000 (seed 355866); internal 10k/100k read benchmarks and existing SQL benchmark. At 100k rows, exact lookup plus four-row resolution median 0.072104 ms and 40-row bounded traversal 0.115886 ms. Full methodology/hardware/limits: BENCHMARK.md.
 - Compact source-hashed evidence: `evidence/p1b2a-verification.json`, `p1b2a-verify.log` and both benchmark JSON files. Full logs remain in `artifacts/p1b2a-*`. Publication/remote CI status is reported in the stacked PR after it actually executes, not inferred from local passes.
+
+## Phase 2 premium UI, glass and interactive motion
+
+- Created `feat/vela-phase2-premium-ui-motion` from the verified, unmerged Phase 1 commit `85b39297e2f026299529a61079d0910cac70d03b`; the Phase 2 draft PR targets `feat/vela-phase1-frontend-stabilization`.
+- Added a future-labeled, non-operational AI Assistant panel; selected glass overlays with a solid fallback and off switch; pointer-driven parallax and lighting confined to that panel; reduced-motion and disable-effects controls; accessible keyboard focus/escape behavior; and responsive target sizing.
+- Fixed the mobile font-loading CLS by setting stable 18 px caption heading and count line heights. Five alternating Chromium profile pairs show startup/workload CLS changing from 0.02195 to 0.00383 at 390 px.
+- Final local gates passed: skills/typecheck/lint/build and 722 unit tests, 94 development browser tests, 94 production browser tests, 100 curated SQLite comparisons, 5,000 fuzz cases, and zero npm audit findings. No dependency manifests, lockfiles, SQL engine, or Worker code changed.
+- Captured actual desktop/tablet/mobile, Assistant/glass, Results Grid, Inspector and command palette screenshots plus a WebM parallax recording under `evidence/phase2/`. Full measurement methods and results are in that folder's README.
+- The approved mockup was not available in the repository or supplied links; established VELA teal styling was retained. Browser evidence is Chromium/Linux only; manual screen-reader, real-device, Safari/Firefox, and field Core Web Vitals remain outstanding. No Phase 3 integration, merge or deployment was performed.

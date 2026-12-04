@@ -1,0 +1,369 @@
+{
+  "browser": "158.0.8127.18",
+  "integration": "31d113ea1fc021b254df846e8ca1cf656cad29fb",
+  "acceptedFrontend": "0a990326101bf22744ac8aee5cc6d1e1d7630006",
+  "crossSpawn": "7.1.2",
+  "samplesByWidth": {
+    "base": {
+      "1440": {
+        "initialCls": [
+          0.004075,
+          0.004109,
+          0.004109,
+          0.004109,
+          0.004109
+        ],
+        "scriptedWorkloadCls": [
+          0.004075,
+          0.004109,
+          0.004109,
+          0.004109,
+          0.004109
+        ],
+        "queryRoundtripMs": [
+          332.909717,
+          373.350226,
+          362.954443,
+          401.326262,
+          394.670168
+        ],
+        "p95FrameMs": [
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7
+        ],
+        "domRows": [
+          13,
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "390": {
+        "initialCls": [
+          0.006109,
+          0.006109,
+          0.006109,
+          0.006109,
+          0.006109
+        ],
+        "scriptedWorkloadCls": [
+          0.006109,
+          0.006109,
+          0.006109,
+          0.006109,
+          0.006109
+        ],
+        "queryRoundtripMs": [
+          399.640195,
+          345.80669,
+          398.211084,
+          388.741356,
+          360.961265
+        ],
+        "p95FrameMs": [
+          16.7,
+          16.7,
+          16.8,
+          16.8,
+          16.8
+        ],
+        "domRows": [
+          17,
+          17,
+          17,
+          17,
+          17
+        ]
+      }
+    },
+    "patch": {
+      "1440": {
+        "initialCls": [
+          0.00765,
+          0.007683,
+          0.00765,
+          0.007683,
+          0.007683
+        ],
+        "scriptedWorkloadCls": [
+          0.00765,
+          0.007683,
+          0.00765,
+          0.007683,
+          0.007683
+        ],
+        "queryRoundtripMs": [
+          352.100723,
+          355.154951,
+          392.082956,
+          354.123459,
+          410.876083
+        ],
+        "p95FrameMs": [
+          16.8,
+          16.8,
+          16.8,
+          16.8,
+          16.8
+        ],
+        "domRows": [
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "390": {
+        "initialCls": [
+          0.021947,
+          0.021947,
+          0.021947,
+          0.021947,
+          0.021947
+        ],
+        "scriptedWorkloadCls": [
+          0.021947,
+          0.021947,
+          0.021947,
+          0.021947,
+          0.021947
+        ],
+        "queryRoundtripMs": [
+          369.800126,
+          367.786702,
+          341.871014,
+          413.708256,
+          365.826619
+        ],
+        "p95FrameMs": [
+          16.7,
+          16.8,
+          16.7,
+          16.7,
+          16.7
+        ],
+        "domRows": [
+          19,
+          19,
+          19,
+          19,
+          19
+        ]
+      }
+    }
+  },
+  "mobileStartupDiagnostic": [
+    {
+      "condition": "unchanged",
+      "cls": 0.021947,
+      "editorShiftY": [
+        [
+          206,
+          209
+        ]
+      ],
+      "captionHeight": 37
+    },
+    {
+      "condition": "fixedLineHeight",
+      "cls": 0.004902,
+      "editorShiftY": [],
+      "captionHeight": 37
+    },
+    {
+      "condition": "fixedLineHeight",
+      "cls": 0.005697,
+      "editorShiftY": [],
+      "captionHeight": 37
+    },
+    {
+      "condition": "unchanged",
+      "cls": 0.021947,
+      "editorShiftY": [
+        [
+          206,
+          209
+        ]
+      ],
+      "captionHeight": 37
+    },
+    {
+      "condition": "unchanged",
+      "cls": 0.021947,
+      "editorShiftY": [
+        [
+          206,
+          209
+        ]
+      ],
+      "captionHeight": 37
+    },
+    {
+      "condition": "fixedLineHeight",
+      "cls": 0.004902,
+      "editorShiftY": [],
+      "captionHeight": 37
+    },
+    {
+      "condition": "fixedLineHeight",
+      "cls": 0.005697,
+      "editorShiftY": [],
+      "captionHeight": 37
+    },
+    {
+      "condition": "unchanged",
+      "cls": 0.010735,
+      "editorShiftY": [
+        [
+          206,
+          209
+        ]
+      ],
+      "captionHeight": 37
+    },
+    {
+      "condition": "unchanged",
+      "cls": 0.021947,
+      "editorShiftY": [
+        [
+          206,
+          209
+        ]
+      ],
+      "captionHeight": 37
+    },
+    {
+      "condition": "fixedLineHeight",
+      "cls": 0.005697,
+      "editorShiftY": [],
+      "captionHeight": 37
+    }
+  ],
+  "fontLoadStages": [
+    {
+      "key": "base",
+      "order": [
+        "manrope",
+        "jetbrains"
+      ],
+      "stages": [
+        {
+          "after": "fallback",
+          "captionHeight": 27,
+          "editorY": 199,
+          "headingHeight": 9,
+          "countHeight": 9
+        },
+        {
+          "after": "manrope",
+          "captionHeight": 29,
+          "editorY": 201,
+          "headingHeight": 11,
+          "countHeight": 11
+        },
+        {
+          "after": "jetbrains",
+          "captionHeight": 29,
+          "editorY": 201,
+          "headingHeight": 11,
+          "countHeight": 11
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "order": [
+        "jetbrains",
+        "manrope"
+      ],
+      "stages": [
+        {
+          "after": "fallback",
+          "captionHeight": 27,
+          "editorY": 199,
+          "headingHeight": 9,
+          "countHeight": 9
+        },
+        {
+          "after": "jetbrains",
+          "captionHeight": 28,
+          "editorY": 200,
+          "headingHeight": 10,
+          "countHeight": 10
+        },
+        {
+          "after": "manrope",
+          "captionHeight": 29,
+          "editorY": 201,
+          "headingHeight": 11,
+          "countHeight": 11
+        }
+      ]
+    },
+    {
+      "key": "patch",
+      "order": [
+        "manrope",
+        "jetbrains"
+      ],
+      "stages": [
+        {
+          "after": "fallback",
+          "captionHeight": 34,
+          "editorY": 206,
+          "headingHeight": 15,
+          "countHeight": 13
+        },
+        {
+          "after": "manrope",
+          "captionHeight": 37,
+          "editorY": 209,
+          "headingHeight": 18,
+          "countHeight": 13
+        },
+        {
+          "after": "jetbrains",
+          "captionHeight": 37,
+          "editorY": 209,
+          "headingHeight": 18,
+          "countHeight": 14
+        }
+      ]
+    },
+    {
+      "key": "patch",
+      "order": [
+        "jetbrains",
+        "manrope"
+      ],
+      "stages": [
+        {
+          "after": "fallback",
+          "captionHeight": 34,
+          "editorY": 206,
+          "headingHeight": 15,
+          "countHeight": 13
+        },
+        {
+          "after": "jetbrains",
+          "captionHeight": 34,
+          "editorY": 206,
+          "headingHeight": 15,
+          "countHeight": 14
+        },
+        {
+          "after": "manrope",
+          "captionHeight": 37,
+          "editorY": 209,
+          "headingHeight": 18,
+          "countHeight": 14
+        }
+      ]
+    }
+  ]
+}
