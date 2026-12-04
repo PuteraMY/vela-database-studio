@@ -1,21 +1,21 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-test("assistant preview is clearly planned, glass can be disabled and reduced motion stays still", async ({
+test("dock assistant is clearly unavailable, glass can be disabled and reduced motion stays still", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Pembantu VELA" });
   await trigger.click();
-  const panel = page.getByRole("complementary", {
+  const panel = page.getByRole("tabpanel", {
     name: "Pembantu VELA akan datang",
   });
   await expect(panel).toBeVisible();
   await expect(panel).toContainText("Akan datang dalam Fasa 3");
-  await expect(panel).toContainText("Tiada inferens atau jawapan automatik");
-  await expect(
-    page.getByRole("button", { name: "Tutup pembantu" }),
-  ).toBeFocused();
+  await expect(panel).toContainText(
+    "Tiada inferens, perbualan atau cadangan SQL tersedia",
+  );
+  await expect(page.getByRole("tab", { name: /Pembantu AI/ })).toBeFocused();
   const runBounds = await page.locator(".run-button").boundingBox();
   const panelBounds = await panel.boundingBox();
   expect(runBounds).not.toBeNull();
@@ -29,51 +29,62 @@ test("assistant preview is clearly planned, glass can be disabled and reduced mo
   await page.emulateMedia({ reducedMotion: "reduce" });
   await panel.hover({ position: { x: 12, y: 70 } });
   await expect(panel).toHaveCSS("transition-duration", "0s");
-  await page.getByRole("button", { name: "Tutup pembantu" }).click();
+  await page.getByRole("tab", { name: "Pemeriksa" }).click();
   await expect(panel).toBeHidden();
-  await expect(trigger).toBeFocused();
-  await expect(page.locator("#vela-assistant")).toHaveAttribute("inert", "");
+  await expect(trigger).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#vela-assistant")).toHaveAttribute("hidden", "");
 });
-test("assistant parallax stays within its dedicated panel and follows pointer position", async ({
+test("assistant parallax stays within its dock and follows pointer position", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.getByRole("button", { name: "Pembantu VELA" }).click();
-  const panel = page.getByRole("complementary", {
+  const panel = page.getByRole("tabpanel", {
     name: "Pembantu VELA akan datang",
   });
   await panel.hover({ position: { x: 20, y: 90 } });
   const transform = await panel.evaluate(
-    (element) => getComputedStyle(element).transform,
+    (element) => getComputedStyle(element, "::before").transform,
+  );
+  const secondaryDepth = await panel.evaluate(
+    (element) => getComputedStyle(element, "::after").transform,
   );
   expect(transform).not.toBe("none");
+  expect(secondaryDepth).not.toBe("none");
   const editor = await page.locator(".editor-panel").boundingBox();
   const results = await page.locator(".results-panel").boundingBox();
   await panel.hover({ position: { x: 320, y: 420 } });
   expect(await page.locator(".editor-panel").boundingBox()).toEqual(editor);
   expect(await page.locator(".results-panel").boundingBox()).toEqual(results);
 });
-test("assistant closes on Escape and returns keyboard focus", async ({
+test("assistant and inspector dock tabs support keyboard switching", async ({
   page,
 }) => {
   await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Pembantu VELA" });
-  await trigger.click();
-  const panel = page.locator("#vela-assistant");
-  await expect(
-    page.getByRole("button", { name: "Tutup pembantu" }),
-  ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(trigger).toBeFocused();
+  const assistant = page.getByRole("tab", { name: /Pembantu AI/ });
+  if ((page.viewportSize()?.width ?? 1440) < 768)
+    await page
+      .getByRole("navigation", { name: "Panel studio" })
+      .getByRole("button", { name: "Pembantu" })
+      .click();
+  else await page.getByRole("button", { name: "Pembantu VELA" }).click();
+  await expect(assistant).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("tab", { name: "Pemeriksa" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
-test("assistant overlay passes automated WCAG AA checks", async ({ page }) => {
+test("assistant dock passes automated WCAG AA checks", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Pembantu VELA" }).click();
-  await expect(
-    page.getByRole("button", { name: "Tutup pembantu" }),
-  ).toBeFocused();
+  if ((page.viewportSize()?.width ?? 1440) < 768)
+    await page
+      .getByRole("navigation", { name: "Panel studio" })
+      .getByRole("button", { name: "Pembantu" })
+      .click();
+  else await page.getByRole("button", { name: "Pembantu VELA" }).click();
+  await expect(page.getByRole("tab", { name: /Pembantu AI/ })).toBeFocused();
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -84,7 +95,7 @@ test("assistant overlay passes automated WCAG AA checks", async ({ page }) => {
     })),
   ).toEqual([]);
 });
-for (const width of [360, 390, 768, 1099, 1100, 1440])
+for (const width of [360, 390, 768, 1099, 1100, 1440, 1920])
   test(`layout at ${width}px has no page overflow and reachable panels`, async ({
     page,
   }) => {
@@ -95,7 +106,15 @@ for (const width of [360, 390, 768, 1099, 1100, 1440])
       page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(await overflow()).toBe(false);
     if (width < 768) {
-      for (const name of ["Hasil", "Pelan", "Pokok", "Skema", "Editor"]) {
+      await expect(page.locator(".run-button")).toHaveCSS("width", "128px");
+      for (const name of [
+        "Hasil",
+        "Pelan",
+        "Pokok",
+        "Skema",
+        "Pembantu",
+        "Editor",
+      ]) {
         await page
           .getByRole("navigation", { name: "Panel studio" })
           .getByRole("button", { name, exact: true })
@@ -147,21 +166,32 @@ for (const width of [360, 390, 768, 1099, 1100, 1440])
         page.getByRole("complementary", { name: "Penjelajah skema" }),
       ).toBeHidden();
       await expect(
-        page.getByRole("complementary", { name: "Pemeriksa", exact: true }),
+        page.getByRole("complementary", { name: "Panel sisi", exact: true }),
       ).toBeVisible();
     } else {
       await expect(
         page.getByRole("complementary", { name: "Penjelajah skema" }),
       ).toBeVisible();
       await expect(
-        page.getByRole("complementary", { name: "Pemeriksa", exact: true }),
+        page.getByRole("complementary", { name: "Panel sisi", exact: true }),
       ).toBeVisible();
     }
   });
-test("assistant controls keep 44px targets on mobile", async ({ page }) => {
+test("mobile assistant navigation and controls remain touch sized", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Pembantu VELA" }).click();
+  await page
+    .getByRole("navigation", { name: "Panel studio" })
+    .getByRole("button", { name: "Pembantu" })
+    .click();
+  await expect(
+    page.getByRole("tabpanel", { name: "Pembantu VELA akan datang" }),
+  ).toBeVisible();
+  await page.getByRole("navigation", { name: "Panel studio" }).getByRole("button", { name: "Pelan" }).click();
+  await expect(page.getByRole("tab", { name: "Pelan" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("navigation", { name: "Panel studio" }).getByRole("button", { name: "Pembantu" }).click();
   const labels = await page
     .locator(".assistant-controls label")
     .evaluateAll((elements) =>

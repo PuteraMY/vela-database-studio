@@ -16,13 +16,15 @@ import {
 } from "./state/persistence";
 type Modal =
   "command" | "history" | "snippets" | "import" | "generate" | "labs" | null;
-type MobilePanel = "editor" | "hasil" | "pelan" | "pokok" | "skema";
+type MobilePanel =
+  "editor" | "hasil" | "pelan" | "pokok" | "skema" | "assistant";
 const mobileTabs: { id: MobilePanel; label: string; icon: IconName }[] = [
   { id: "editor", label: "Editor", icon: "code" },
   { id: "hasil", label: "Hasil", icon: "table" },
   { id: "pelan", label: "Pelan", icon: "layers" },
   { id: "pokok", label: "Pokok", icon: "tree" },
   { id: "skema", label: "Skema", icon: "database" },
+  { id: "assistant", label: "Pembantu", icon: "bolt" },
 ];
 export default function App() {
   const s = useStudio(),
@@ -36,36 +38,21 @@ export default function App() {
     [search, setSearch] = useState(""),
     [csv, setCsv] = useState(""),
     [count, setCount] = useState(10000);
-  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [rightPanel, setRightPanel] = useState<"inspector" | "assistant">(
+    "inspector",
+  );
   const [glassEnabled, setGlassEnabled] = useState(true);
   const [motionEnabled, setMotionEnabled] = useState(true);
-  const assistantRef = useRef<HTMLElement>(null);
   const assistantTriggerRef = useRef<HTMLButtonElement>(null);
-  const assistantCloseRef = useRef<HTMLButtonElement>(null);
-  const assistantWasOpen = useRef(false);
+  const assistantTabRef = useRef<HTMLButtonElement>(null);
+  const inspectorTabRef = useRef<HTMLButtonElement>(null);
   const effectsEnabled =
     motionEnabled &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   useLayoutEffect(() => {
-    if (assistantOpen) {
-      const focusTimer = window.setTimeout(
-        () => assistantCloseRef.current?.focus(),
-        0,
-      );
-      assistantWasOpen.current = true;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Escape") setAssistantOpen(false);
-      };
-      window.addEventListener("keydown", onKeyDown);
-      return () => {
-        window.clearTimeout(focusTimer);
-        window.removeEventListener("keydown", onKeyDown);
-      };
-    }
-    if (assistantWasOpen.current)
-      window.setTimeout(() => assistantTriggerRef.current?.focus(), 0);
-    assistantWasOpen.current = false;
-  }, [assistantOpen]);
+    if (rightPanel === "assistant")
+      window.setTimeout(() => assistantTabRef.current?.focus(), 0);
+  }, [rightPanel]);
   const [editorFocusRequest, setEditorFocusRequest] = useState(0);
   const searchInput = useRef<HTMLInputElement>(null);
   function openEditor() {
@@ -177,7 +164,11 @@ export default function App() {
   }, [drawer]);
   const choosePanel = (panel: MobilePanel) => {
     setMobile(panel);
-    if (panel === "pelan" || panel === "pokok") setInspector(panel);
+    if (panel === "pelan" || panel === "pokok") {
+      setInspector(panel);
+      setRightPanel("inspector");
+    }
+    if (panel === "assistant") setRightPanel("assistant");
   };
   const commands = [
     {
@@ -339,19 +330,11 @@ export default function App() {
           <button
             ref={assistantTriggerRef}
             className="text-button assistant-trigger"
-            aria-expanded={assistantOpen}
+            aria-pressed={rightPanel === "assistant"}
             aria-controls="vela-assistant"
             onClick={() => {
-              const nextOpen = !assistantOpen;
-              setAssistantOpen(nextOpen);
-              window.setTimeout(
-                () =>
-                  (nextOpen
-                    ? assistantCloseRef.current
-                    : assistantTriggerRef.current
-                  )?.focus(),
-                0,
-              );
+              setRightPanel("assistant");
+              window.setTimeout(() => assistantTabRef.current?.focus(), 0);
             }}
           >
             <Icon name="layers" size={15} />
@@ -490,102 +473,150 @@ export default function App() {
         <section className="results-panel" aria-label="Ruang hasil">
           <Results dense={dense} toast={notify} />
         </section>
-        <aside className="inspector-panel" aria-label="Pemeriksa">
-          <Inspector tab={inspector} setTab={setInspector} />
-        </aside>
-        <aside
-          id="vela-assistant"
-          ref={assistantRef}
-          className={`assistant-panel ${assistantOpen ? "is-open" : ""}`}
-          aria-label="Pembantu VELA akan datang"
-          aria-hidden={!assistantOpen}
-          inert={!assistantOpen}
-          onPointerMove={(event) => {
-            if (!effectsEnabled || event.pointerType === "touch") return;
-            const panel = event.currentTarget;
-            const rect = panel.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width - 0.5;
-            const y = (event.clientY - rect.top) / rect.height - 0.5;
-            panel.style.setProperty("--parallax-x", `${x * 5}px`);
-            panel.style.setProperty("--parallax-y", `${y * 5}px`);
-            panel.style.setProperty("--tilt-x", `${y * -1.2}deg`);
-            panel.style.setProperty("--tilt-y", `${x * 1.2}deg`);
-            panel.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
-            panel.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
-          }}
-          onPointerLeave={(event) => {
-            const panel = event.currentTarget;
-            panel.style.setProperty("--parallax-x", "0px");
-            panel.style.setProperty("--parallax-y", "0px");
-            panel.style.setProperty("--tilt-x", "0deg");
-            panel.style.setProperty("--tilt-y", "0deg");
-            panel.style.setProperty("--light-x", "50%");
-            panel.style.setProperty("--light-y", "20%");
-          }}
-        >
-          <div className="assistant-heading">
-            <div>
-              <span className="assistant-mark">
-                <Icon name="bolt" />
-              </span>
-              <div>
-                <h2>Pembantu VELA</h2>
-                <p>Kesedaran skema dan pertanyaan</p>
-              </div>
-            </div>
-            <button
-              ref={assistantCloseRef}
-              className="icon-button"
-              aria-label="Tutup pembantu"
-              onClick={() => {
-                setAssistantOpen(false);
+        <aside className="inspector-panel" aria-label="Panel sisi">
+          <div
+            className="dock-tabs"
+            role="tablist"
+            aria-label="Panel sisi"
+            onKeyDown={(event) => {
+              if (
+                ["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)
+              ) {
+                event.preventDefault();
+                const next =
+                  event.key === "Home"
+                    ? "inspector"
+                    : event.key === "End"
+                      ? "assistant"
+                      : rightPanel === "inspector"
+                        ? "assistant"
+                        : "inspector";
+                setRightPanel(next);
                 window.setTimeout(
-                  () => assistantTriggerRef.current?.focus(),
+                  () =>
+                    (next === "assistant"
+                      ? assistantTabRef.current
+                      : inspectorTabRef.current
+                    )?.focus(),
                   0,
                 );
-              }}
+              }
+            }}
+          >
+            <button
+              ref={inspectorTabRef}
+              role="tab"
+              aria-selected={rightPanel === "inspector"}
+              tabIndex={rightPanel === "inspector" ? 0 : -1}
+              onClick={() => setRightPanel("inspector")}
             >
-              <Icon name="close" />
+              <Icon name="layers" size={14} /> Pemeriksa
+            </button>
+            <button
+              ref={assistantTabRef}
+              role="tab"
+              aria-selected={rightPanel === "assistant"}
+              tabIndex={rightPanel === "assistant" ? 0 : -1}
+              onClick={() => setRightPanel("assistant")}
+            >
+              <Icon name="bolt" size={14} /> Pembantu AI{" "}
+              <span className="dock-coming">Fasa 3</span>
             </button>
           </div>
-          <div className="assistant-status">
-            <span className="status-orbit" />
-            <span>Ruang untuk aliran kerja AI</span>
+          <div
+            className="dock-pane inspector-dock"
+            role="tabpanel"
+            hidden={rightPanel !== "inspector"}
+          >
+            <Inspector tab={inspector} setTab={setInspector} />
           </div>
-          <p className="assistant-copy">
-            Bina SQL daripada bahasa semula jadi, semak pepijat, fahami pelan
-            atau teliti pengoptimuman.
-          </p>
-          <div className="assistant-readiness">
-            <span>STATUS</span>
-            <strong>Akan datang dalam Fasa 3</strong>
-            <p>
-              Cadangan SQL akan disemak sebelum digunakan. Tiada inferens atau
-              jawapan automatik tersedia di sini.
+          <div
+            id="vela-assistant"
+            className={`assistant-panel dock-pane ${rightPanel === "assistant" ? "is-active" : ""}`}
+            aria-label="Pembantu VELA akan datang"
+            role="tabpanel"
+            hidden={rightPanel !== "assistant"}
+            onPointerMove={(event) => {
+              if (!effectsEnabled || event.pointerType === "touch") return;
+              const panel = event.currentTarget;
+              const rect = panel.getBoundingClientRect();
+              const x = (event.clientX - rect.left) / rect.width - 0.5;
+              const y = (event.clientY - rect.top) / rect.height - 0.5;
+              panel.style.setProperty("--parallax-x", `${x * 8}px`);
+              panel.style.setProperty("--parallax-y", `${y * 8}px`);
+              panel.style.setProperty("--depth-x", `${x * -4}px`);
+              panel.style.setProperty("--depth-y", `${y * -4}px`);
+              panel.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
+              panel.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
+            }}
+            onPointerLeave={(event) => {
+              const panel = event.currentTarget;
+              panel.style.setProperty("--parallax-x", "0px");
+              panel.style.setProperty("--parallax-y", "0px");
+              panel.style.setProperty("--depth-x", "0px");
+              panel.style.setProperty("--depth-y", "0px");
+              panel.style.setProperty("--light-x", "50%");
+              panel.style.setProperty("--light-y", "20%");
+            }}
+          >
+            <div className="assistant-heading">
+              <div>
+                <span className="assistant-mark">
+                  <Icon name="bolt" />
+                </span>
+                <div>
+                  <h2>Pembantu VELA</h2>
+                  <p>Ruang untuk bantuan berasaskan konteks</p>
+                </div>
+              </div>
+              <span className="assistant-status-badge">Belum tersedia</span>
+            </div>
+            <div className="assistant-status">
+              <span className="status-orbit" />
+              <span>Fungsi bantuan belum diaktifkan</span>
+            </div>
+            <p className="assistant-copy">
+              Pembantu VELA dirancang untuk memahami skema dan pertanyaan anda.
+              Fungsi ini akan dibina dalam Fasa 3.
             </p>
+            <div className="assistant-readiness">
+              <span>STATUS PEMBANGUNAN</span>
+              <strong>Akan datang dalam Fasa 3</strong>
+              <p>
+                Tiada inferens, perbualan atau cadangan SQL tersedia dalam versi
+                ini.
+              </p>
+            </div>
+            <div
+              className="assistant-capabilities"
+              aria-label="Keupayaan dirancang"
+            >
+              <h3>Keupayaan dirancang</h3>
+              <ul>
+                <li>Terangkan atau baiki SQL</li>
+                <li>Semak skema dan pelan pelaksanaan</li>
+                <li>Cadangan SQL untuk semakan anda</li>
+              </ul>
+            </div>
+            <div className="assistant-controls">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={glassEnabled}
+                  onChange={(e) => setGlassEnabled(e.target.checked)}
+                />{" "}
+                Kesan kaca
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={motionEnabled}
+                  onChange={(e) => setMotionEnabled(e.target.checked)}
+                />{" "}
+                Gerakan ruang
+              </label>
+            </div>
           </div>
-          <div className="assistant-controls">
-            <label>
-              <input
-                type="checkbox"
-                checked={glassEnabled}
-                onChange={(e) => setGlassEnabled(e.target.checked)}
-              />{" "}
-              Kesan kaca
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={motionEnabled}
-                onChange={(e) => setMotionEnabled(e.target.checked)}
-              />{" "}
-              Gerakan ruang
-            </label>
-          </div>
-          <button className="assistant-empty-input" disabled>
-            <span>Ruang input pembantu</span>
-            <Icon name="arrow" />
-          </button>
         </aside>
       </main>
       <footer className="statusbar">

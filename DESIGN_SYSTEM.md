@@ -49,3 +49,11 @@ All CSS animation/transition is disabled under `prefers-reduced-motion: reduce`.
 ## Migration policy
 
 Adopt semantic tokens when touching a component, preserving established visual hierarchy and behavior. Avoid large styling rewrites merely to replace every optical shade. A new state requires loading/error/empty behavior, keyboard interaction and a real viewport check. Final screenshots and command evidence are linked from TESTING.md.
+
+## Phase 2B refinement
+
+The 2026-12-04 owner-approved mockup review led to a compact three-column studio shell: schema tree, SQL editor/results stack, and a docked side panel. The Inspector and future Assistant share an ARIA tablist. Dock switching supports arrows, Home and End; the narrow-screen bottom navigation has a dedicated Assistant destination. SQL editor and grid surfaces stay opaque.
+
+The Assistant pane describes its Phase 3 status without simulated output or a disabled prompt control. The owner-approved glass exception is limited to this pane and existing contextual/floating surfaces. It has visible translucent tint, blur, a fine lit edge, solid fallback and user toggle. Pointer effects update only a decorative lighting layer, ease back to rest and are disabled under reduced motion or the user setting. No continuous motion is used.
+
+At desktop widths, the schema column is 248–270px and the dock is 326–360px; the center remains fluid. Tablet keeps the schema drawer and puts Inspector/Assistant beneath results. Mobile shows one workspace pane at a time, adds Assistant to bottom navigation, and keeps the sticky Run action. Dense table and schema type were increased slightly while retaining compact data density. Mobile caption line heights remain fixed at 18px to preserve Phase 2 CLS work.
