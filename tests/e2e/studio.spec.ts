@@ -120,6 +120,18 @@ test("keyboard shortcut runs a query", async ({ page }) => {
   await showResults(page);
   await expect(page.getByRole("table")).toContainText("42");
 });
+test("execution plan SVG references its own uniquely named definitions", async ({ page }) => {
+  await showPlan(page);
+  const svg = page.locator(".plan-svg");
+  await expect(svg).toBeVisible();
+  const patternId = await svg.locator("pattern").getAttribute("id");
+  const markerId = await svg.locator("marker").getAttribute("id");
+  expect(patternId).toBeTruthy();
+  expect(markerId).toBeTruthy();
+  expect(patternId).not.toBe(markerId);
+  await expect(svg.locator("rect").first()).toHaveAttribute("fill", `url(#${patternId})`);
+  await expect(svg.locator("path").first()).toHaveAttribute("marker-end", `url(#${markerId})`);
+});
 test("shows real plan and step-through changes selection", async ({ page }) => {
   await showPlan(page);
   await expect(
