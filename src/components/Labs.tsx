@@ -45,6 +45,7 @@ export function Labs({ onClose }: { onClose: () => void }) {
     [status, setStatus] = useState<"pass" | "fail" | null>(null),
     s = useStudio();
   const lesson = lessons[selected];
+  const currentResult = s.results[s.resultIndex];
   return (
     <div className="labs">
       <div className="lab-list">
@@ -94,10 +95,10 @@ export function Labs({ onClose }: { onClose: () => void }) {
             </button>
             <button
               className="secondary-button"
-              disabled={s.busy || !s.results.length}
+              disabled={s.busy || !currentResult}
               onClick={() => {
                 setStatus(
-                  JSON.stringify(s.results.at(-1)?.rows) ===
+                  JSON.stringify(currentResult.rows) ===
                     JSON.stringify(lesson.expected)
                     ? "pass"
                     : "fail",
