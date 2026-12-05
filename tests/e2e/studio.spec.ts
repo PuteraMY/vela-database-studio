@@ -672,3 +672,18 @@ test("new SQL from the palette focuses CodeMirror and permits keyboard exit", as
       : page.getByRole("tab", { name: /^Hasil/ });
   await expect(nextControl).toBeFocused();
 });
+
+test("tablet schema drawer scrim restores focus to its trigger", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/");
+  await expect(page.locator(".result-summary")).toHaveCount(1);
+
+  const trigger = page.getByRole("button", { name: "Buka skema" });
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("textbox", { name: "Cari jadual" })).toBeFocused();
+
+  await page.getByRole("button", { name: "Tutup skema" }).click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+});
