@@ -425,6 +425,15 @@ test("unimplemented B-tree panel is honest and metrics are real", async ({
   await expect(page.getByText("TELEMETRI SESI")).toBeVisible();
   await expect(page.locator(".metric-log")).toContainText("#1");
 });
+test("dialog accessible name is derived from its visible heading", async ({ page }) => {
+  await palette(page, "Import CSV");
+  const dialog = page.getByRole("dialog", { name: "Bawa data anda masuk" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("aria-labelledby", "vela-dialog-title");
+  await expect(dialog.locator("#vela-dialog-title")).toHaveText("Bawa data anda masuk");
+  await dialog.getByRole("button", { name: "Tutup dialog" }).click();
+  await expect(dialog).toBeHidden();
+});
 test("no console warnings, errors, or failed requests on startup", async ({
   page,
 }) => {
