@@ -429,8 +429,9 @@ test("dialog accessible name is derived from its visible heading", async ({ page
   await palette(page, "Import CSV");
   const dialog = page.getByRole("dialog", { name: "Bawa data anda masuk" });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveAttribute("aria-labelledby", "vela-dialog-title");
-  await expect(dialog.locator("#vela-dialog-title")).toHaveText("Bawa data anda masuk");
+  const titleId = await dialog.getAttribute("aria-labelledby");
+  expect(titleId).toBeTruthy();
+  await expect(dialog.locator(`#${titleId}`)).toHaveText("Bawa data anda masuk");
   await dialog.getByRole("button", { name: "Tutup dialog" }).click();
   await expect(dialog).toBeHidden();
 });
