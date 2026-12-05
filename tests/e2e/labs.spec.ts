@@ -27,11 +27,24 @@ test("guided lab validation uses the result statement selected in Results", asyn
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.locator(".cm-content").fill(
+  await expect(page.locator(".result-summary")).toHaveCount(1);
+
+  await page
+    .getByRole("navigation", { name: "Panel studio" })
+    .getByRole("button", { name: "Editor", exact: true })
+    .click();
+  await page.getByRole("textbox", { name: "Editor SQL", exact: true }).fill(
     "SELECT nama FROM pelajar WHERE id <= 3 ORDER BY id; SELECT 'wrong' AS nama;",
   );
-  await page.getByRole("button", { name: "Jalankan pertanyaan" }).click();
+  await page.getByRole("button", { name: "Jalankan pertanyaan", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Jalankan pertanyaan", exact: true }),
+  ).toBeEnabled();
 
+  await page
+    .getByRole("navigation", { name: "Panel studio" })
+    .getByRole("button", { name: "Hasil", exact: true })
+    .click();
   const resultPicker = page.getByRole("combobox", { name: "Pernyataan hasil" });
   await expect(resultPicker).toBeVisible();
   await resultPicker.selectOption("0");
