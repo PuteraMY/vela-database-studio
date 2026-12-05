@@ -13,7 +13,7 @@ test("schema tree supports directional and boundary keyboard navigation", async 
     ".schema-tables details:not([hidden]) > summary",
   );
 
-  await expect(summaries).toHaveCount(3);
+  await expect(summaries).toHaveCount(4);
   await summaries.first().focus();
   await page.keyboard.press("ArrowDown");
   await expect(summaries.nth(1)).toBeFocused();
@@ -24,9 +24,9 @@ test("schema tree supports directional and boundary keyboard navigation", async 
   await page.keyboard.press("Home");
   await expect(summaries.first()).toBeFocused();
 
-  await page.keyboard.press("ArrowRight");
-  await expect(summaries.first().locator("..")).toHaveAttribute("open", "");
-
   await page.keyboard.press("ArrowLeft");
   await expect(summaries.first().locator("..")).not.toHaveAttribute("open");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(summaries.first().locator("..")).toHaveAttribute("open", "");
 });
