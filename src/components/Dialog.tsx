@@ -43,11 +43,11 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      aria-label={title}
+      aria-labelledby="vela-dialog-title"
     >
       <div className="modal-inner">
         <div className="modal-heading">
-          <h2>{title}</h2>
+          <h2 id="vela-dialog-title">{title}</h2>
           <button aria-label="Tutup dialog" onClick={onClose}>
             <Icon name="close" size={20} />
           </button>
