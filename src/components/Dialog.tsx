@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Icon } from "./Icon";
 export function Dialog({
   title,
@@ -12,6 +12,7 @@ export function Dialog({
   wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const previousFocus = useRef(
     document.activeElement instanceof HTMLElement
       ? document.activeElement
@@ -43,11 +44,11 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      aria-labelledby="vela-dialog-title"
+      aria-labelledby={titleId}
     >
       <div className="modal-inner">
         <div className="modal-heading">
-          <h2 id="vela-dialog-title">{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button aria-label="Tutup dialog" onClick={onClose}>
             <Icon name="close" size={20} />
           </button>
