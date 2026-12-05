@@ -1,5 +1,5 @@
 import { navigateTabs } from "./keyboard";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Trace } from "../engine/types";
 import { useStudio } from "../state/studio";
 import { Icon, type IconName } from "./Icon";
@@ -12,6 +12,9 @@ const tabs: { id: InspectorTab; name: string; icon: IconName }[] = [
 ];
 const emptyTrace: Trace[] = [];
 function Plan({ trace }: { trace: Trace[] }) {
+  const svgId = useId();
+  const dotsId = `${svgId}-dots`;
+  const arrowId = `${svgId}-flow-arrow`;
   const [step, setStep] = useState(-1),
     [playing, setPlaying] = useState(false),
     [selected, setSelected] = useState<Trace | null>(null);
@@ -93,7 +96,7 @@ function Plan({ trace }: { trace: Trace[] }) {
         >
           <defs>
             <pattern
-              id="dots"
+              id={dotsId}
               width="16"
               height="16"
               patternUnits="userSpaceOnUse"
@@ -101,7 +104,7 @@ function Plan({ trace }: { trace: Trace[] }) {
               <circle cx="1" cy="1" r="0.65" fill="#263245" />
             </pattern>
             <marker
-              id="flow-arrow"
+              id={arrowId}
               markerWidth="5"
               markerHeight="5"
               refX="4"
@@ -111,7 +114,7 @@ function Plan({ trace }: { trace: Trace[] }) {
               <path d="M0 0 5 2.5 0 5" fill="none" stroke="#5B9DFF" />
             </marker>
           </defs>
-          <rect width={width} height="100%" fill="url(#dots)" />
+          <rect width={width} height="100%" fill={`url(#${dotsId})`} />
           {trace.map((t, i) => {
             if (t.parent === undefined) return null;
             const j = trace.findIndex((x) => x.id === t.parent),
@@ -125,7 +128,7 @@ function Plan({ trace }: { trace: Trace[] }) {
                   fill="none"
                   stroke={step >= i ? "#5B9DFF" : "#33445D"}
                   strokeWidth="1"
-                  markerEnd="url(#flow-arrow)"
+                  markerEnd={`url(#${arrowId})`}
                   className={playing ? "flow-line" : ""}
                 />
               </g>
