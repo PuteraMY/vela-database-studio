@@ -17,8 +17,14 @@ test("schema tree supports directional and boundary keyboard navigation", async 
   await summaries.first().focus();
   await page.keyboard.press("ArrowDown");
   await expect(summaries.nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(summaries.first()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(summaries.first()).toBeFocused();
 
   await page.keyboard.press("End");
+  await page.keyboard.press("ArrowDown");
+  await expect(summaries.last()).toBeFocused();
   await expect(summaries.last()).toBeFocused();
 
   await page.keyboard.press("Home");
