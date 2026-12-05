@@ -52,6 +52,7 @@ export function Labs({ onClose }: { onClose: () => void }) {
           <button
             className={selected === i ? "selected" : ""}
             key={l.title}
+            aria-pressed={selected === i}
             onClick={() => {
               setSelected(i);
               setStatus(null);
