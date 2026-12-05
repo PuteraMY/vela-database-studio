@@ -21,3 +21,33 @@ test("guided labs expose the currently selected lesson to assistive technology",
   await expect(first).toHaveAttribute("aria-pressed", "false");
   await expect(dialog.getByRole("heading", { name: "Hubungkan dua jadual" })).toBeVisible();
 });
+
+test("guided lab validation uses the result statement selected in Results", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator(".cm-content").fill(
+    "SELECT nama FROM pelajar WHERE id <= 3 ORDER BY id; SELECT 'wrong' AS nama;",
+  );
+  await page.getByRole("button", { name: "Jalankan pertanyaan" }).click();
+
+  const resultPicker = page.getByRole("combobox", { name: "Pernyataan hasil" });
+  await expect(resultPicker).toBeVisible();
+  await resultPicker.selectOption("0");
+
+  await page.getByRole("button", { name: /Cari arahan/ }).click();
+  await page.getByRole("button", { name: "Makmal berpandu" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Semak hasil semasa" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("Lulus — hasil anda tepat.");
+
+  await page.keyboard.press("Escape");
+  await resultPicker.selectOption("1");
+  await page.getByRole("button", { name: /Cari arahan/ }).click();
+  await page.getByRole("button", { name: "Makmal berpandu" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Semak hasil semasa" }).click();
+  await expect(page.getByRole("dialog").getByRole("status")).toHaveText(
+    "Gagal — jalankan pertanyaan dan semak semula hasil.",
+  );
+});
