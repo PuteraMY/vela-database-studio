@@ -46,6 +46,17 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".result-summary")).toHaveCount(1);
 });
+test("decorative interface icons are excluded from keyboard focus", async ({
+  page,
+}) => {
+  const icons = page.locator('svg[aria-hidden="true"]');
+  await expect(icons).not.toHaveCount(0);
+  expect(
+    await icons.evaluateAll((elements) =>
+      elements.every((element) => element.getAttribute("focusable") === "false"),
+    ),
+  ).toBe(true);
+});
 test("runs SQL through worker and displays typed values and NULL", async ({
   page,
 }) => {
