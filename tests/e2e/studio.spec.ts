@@ -136,6 +136,22 @@ test("shows real plan and step-through changes selection", async ({ page }) => {
     timeout: 10000,
   });
 });
+test("plan node selection is exposed to assistive technology", async ({
+  page,
+}) => {
+  await showPlan(page);
+  const nodes = page.locator(".plan-node");
+  await expect(nodes).toHaveCount(6);
+  const first = nodes.nth(0);
+  const second = nodes.nth(1);
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await first.press("Enter");
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(second).toHaveAttribute("aria-pressed", "false");
+  await second.press("Space");
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+});
 test("syntax error is localized and marked in editor", async ({ page }) => {
   await run(page, "SELECT (1 +");
   await expect(page.getByRole("alert")).toContainText("Baris 1");

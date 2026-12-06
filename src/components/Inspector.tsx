@@ -141,6 +141,7 @@ function Plan({ trace }: { trace: Trace[] }) {
                 className="plan-node"
                 role="button"
                 tabIndex={0}
+                aria-pressed={selected?.id === t.id}
                 onClick={() => selectNode(t)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
