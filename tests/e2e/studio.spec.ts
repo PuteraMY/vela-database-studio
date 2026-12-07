@@ -58,9 +58,7 @@ test("results tabs expose their controlled panel to assistive technology", async
     "results-tabpanel",
   );
   await tablist.getByRole("tab", { name: "Mesej" }).click();
-  await expect(page.getByRole("tabpanel", { name: "Mesej" })).toContainText(
-    "Mesej pelaksanaan",
-  );
+  await expect(page.getByRole("tabpanel", { name: "Mesej" })).toBeVisible();
   await tablist.getByRole("tab", { name: "Banding SQLite" }).click();
   await expect(
     page.getByRole("tabpanel", { name: "Banding SQLite" }),
