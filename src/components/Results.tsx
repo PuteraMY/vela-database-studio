@@ -108,7 +108,9 @@ export function Results({
       <div className="result-tabs">
         <div role="tablist" aria-label="Paparan hasil" onKeyDown={navigateTabs}>
           <button
+            id="results-tab-hasil"
             role="tab"
+            aria-controls="results-tabpanel"
             aria-selected={tab === "hasil"}
             tabIndex={tab === "hasil" ? 0 : -1}
             onClick={() => setTab("hasil")}
@@ -122,7 +124,9 @@ export function Results({
             )}
           </button>
           <button
+            id="results-tab-mesej"
             role="tab"
+            aria-controls="results-tabpanel"
             aria-selected={tab === "mesej"}
             tabIndex={tab === "mesej" ? 0 : -1}
             onClick={() => setTab("mesej")}
@@ -131,7 +135,9 @@ export function Results({
             Mesej{error && <span className="error-dot" />}
           </button>
           <button
+            id="results-tab-banding"
             role="tab"
+            aria-controls="results-tabpanel"
             aria-selected={tab === "banding"}
             tabIndex={tab === "banding" ? 0 : -1}
             onClick={() => setTab("banding")}
@@ -171,6 +177,13 @@ export function Results({
       {!busy && !error && tab === "hasil" && statementPicker && (
         <div className="result-statement">{statementPicker}</div>
       )}
+      <div
+        id="results-tabpanel"
+        className="results-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`results-tab-${tab}`}
+        tabIndex={-1}
+      >
       {error ? (
         <div className="error-state" role="alert">
           <Icon name="terminal" size={24} />
@@ -430,6 +443,7 @@ export function Results({
           </p>
         </div>
       )}
+      </div>
     </>
   );
 }

@@ -46,6 +46,27 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".result-summary")).toHaveCount(1);
 });
+test("results tabs expose their controlled panel to assistive technology", async ({
+  page,
+}) => {
+  await showResults(page);
+  const tablist = page.getByRole("tablist", { name: "Paparan hasil" });
+  const panel = page.getByRole("tabpanel", { name: "Hasil" });
+  await expect(tablist.getByRole("tab")).toHaveCount(3);
+  await expect(panel).toBeVisible();
+  await expect(tablist.getByRole("tab", { name: /Hasil/ })).toHaveAttribute(
+    "aria-controls",
+    "results-tabpanel",
+  );
+  await tablist.getByRole("tab", { name: "Mesej" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Mesej" })).toBeVisible();
+  await tablist.getByRole("tab", { name: "Banding SQLite" }).click();
+  await expect(
+    page.getByRole("tabpanel", { name: "Banding SQLite" }),
+  ).toContainText("Semak dengan SQLite");
+  await tablist.getByRole("tab", { name: /Hasil/ }).click();
+  await expect(page.getByRole("tabpanel", { name: "Hasil" })).toBeVisible();
+});
 test("runs SQL through worker and displays typed values and NULL", async ({
   page,
 }) => {
