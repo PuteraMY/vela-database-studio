@@ -49,6 +49,7 @@ test.beforeEach(async ({ page }) => {
 test("results tabs expose their controlled panel to assistive technology", async ({
   page,
 }) => {
+  await showResults(page);
   const tablist = page.getByRole("tablist", { name: "Paparan hasil" });
   const panel = page.getByRole("tabpanel", { name: "Hasil" });
   await expect(tablist.getByRole("tab")).toHaveCount(3);
