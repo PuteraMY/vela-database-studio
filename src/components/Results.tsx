@@ -179,9 +179,10 @@ export function Results({
       )}
       <div
         id="results-tabpanel"
+        className="results-tabpanel"
         role="tabpanel"
         aria-labelledby={`results-tab-${tab}`}
-        tabIndex={0}
+        tabIndex={-1}
       >
       {error ? (
         <div className="error-state" role="alert">
