@@ -179,6 +179,9 @@ test("executes indexed equality through the Worker and displays its actual trace
   await showPlan(page);
   const graph = page.getByRole("group", { name: /Pelan pelaksanaan:/ });
   await expect(graph).toHaveAttribute("aria-label", /Carian indeks/);
+  await expect(graph.getByRole("button").first()).toHaveAccessibleDescription(
+    /baris masuk/,
+  );
   await expect(graph).not.toHaveAttribute("aria-label", /Imbasan jadual/);
   await run(
     page,

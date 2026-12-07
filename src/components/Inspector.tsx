@@ -140,6 +140,8 @@ function Plan({ trace }: { trace: Trace[] }) {
                 key={t.id}
                 className="plan-node"
                 role="button"
+                aria-labelledby={`plan-node-title-${i} plan-node-meta-${i} plan-node-time-${i}`}
+                aria-describedby={`plan-node-description-${i}`}
                 tabIndex={0}
                 onClick={() => selectNode(t)}
                 onKeyDown={(e) => {
@@ -149,7 +151,7 @@ function Plan({ trace }: { trace: Trace[] }) {
                   }
                 }}
               >
-                <title>
+                <title id={`plan-node-description-${i}`}>
                   {t.detail} · {t.rowsIn} masuk → {t.rowsOut} keluar ·{" "}
                   {t.ms.toFixed(3)} ms
                 </title>
@@ -169,13 +171,24 @@ function Plan({ trace }: { trace: Trace[] }) {
                   height="18"
                   fill={i < 2 ? "#5B9DFF" : "#2EE6C5"}
                 />
-                <text x={p.x + 12} y={p.y + 22} className="node-title">
+                <text
+                  id={`plan-node-title-${i}`}
+                  x={p.x + 12}
+                  y={p.y + 22}
+                  className="node-title"
+                >
                   {t.operator}
                 </text>
-                <text x={p.x + 12} y={p.y + 40} className="node-meta">
+                <text
+                  id={`plan-node-meta-${i}`}
+                  x={p.x + 12}
+                  y={p.y + 40}
+                  className="node-meta"
+                >
                   {narrow ? t.detail.split(" · ")[0] : `${t.rowsOut} baris`}
                 </text>
                 <text
+                  id={`plan-node-time-${i}`}
                   x={p.x + p.w - 12}
                   y={p.y + 40}
                   textAnchor="end"
