@@ -140,7 +140,7 @@ function Plan({ trace }: { trace: Trace[] }) {
                 key={t.id}
                 className="plan-node"
                 role="button"
-                aria-label={`${t.operator}: ${t.detail}; ${t.rowsIn} baris masuk, ${t.rowsOut} baris keluar; ${t.ms.toFixed(3)} ms`}
+                aria-label={`${t.operator} ${narrow ? t.detail.split(" · ")[0] : `${t.rowsOut} baris`} ${narrow ? t.rowsOut : `${t.ms.toFixed(2)} ms`}; ${t.detail}; ${t.rowsIn} baris masuk, ${t.rowsOut} baris keluar`}
                 tabIndex={0}
                 onClick={() => selectNode(t)}
                 onKeyDown={(e) => {
